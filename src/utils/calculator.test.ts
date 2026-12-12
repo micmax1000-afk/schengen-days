@@ -11,6 +11,12 @@ import {
   plannedDaysAfter,
   simulateStay,
   todayISO,
+  findTripViolation,
+  firstOverLimitDay,
+  getSummaryState,
+  isFutureEntryWithoutExit,
+  isValidISODate,
+  isValidTrip,
   tripDuration,
 } from "./calculator";
 
@@ -181,6 +187,89 @@ describe.each(["Europe/Rome", "America/New_York", "Pacific/Auckland", "UTC"])("f
       daysAllowed: 0,
       maxExit: null,
       limitingTrip: null,
+    });
+  });
+
+  it("avvisa se un viaggio sfora con uno precedente pianificato", () => {
+    const planned = [trip("p", "2027-01-01", "2027-02-19")]; // 50 giorni
+    // Altri 50 giorni di fila: il 01/04/27 si arriva a 91/90
+    expect(findTripViolation(planned, trip("c", "2027-02-20", "2027-04-10"))).toEqual({
+      date: "2027-04-01",
+      used: 91,
+    });
+    // 50 + 40 = 90: nessun avviso
+    expect(findTripViolation(planned, trip("c", "2027-02-20", "2027-03-31"))).toBeNull();
+    // Sfora anche "all'indietro": candidato prima di un pianificato lungo
+    expect(findTripViolation([trip("p", "2027-02-20", "2027-04-10")], trip("c", "2027-01-01", "2027-02-19"))).toEqual({
+      date: "2027-04-01",
+      used: 91,
+    });
+  });
+
+  it("trova il primo giorno oltre il limite, anche solo futuro", () => {
+    const trips = [trip("a", "2027-01-01", "2027-02-19"), trip("b", "2027-02-20", "2027-04-10")];
+    expect(firstOverLimitDay(trips)).toEqual({ date: "2027-04-01", used: 91 });
+    expect(firstOverLimitDay(trips, "2026-12-13")).toEqual({ date: "2027-04-01", used: 91 });
+    expect(firstOverLimitDay(trips, "2027-04-02")).toEqual({ date: "2027-04-02", used: 92 });
+    expect(firstOverLimitDay([trip("a", "2026-06-16", "2026-06-22")], "2026-12-13")).toBeNull();
+  });
+
+  it("riconosce l'ingresso futuro senza uscita", () => {
+    expect(isFutureEntryWithoutExit("2027-01-01", undefined, "2026-12-12")).toBe(true);
+    expect(isFutureEntryWithoutExit("2027-01-01", "2027-01-10", "2026-12-12")).toBe(false);
+    expect(isFutureEntryWithoutExit("2026-12-12", undefined, "2026-12-12")).toBe(false);
+    expect(isFutureEntryWithoutExit("2026-12-01", undefined, "2026-12-12")).toBe(false);
+  });
+
+  it("valida le date ISO in modo stretto", () => {
+    expect(isValidISODate("2026-02-31")).toBe(false);
+    expect(isValidISODate("2026-02-29")).toBe(false); // 2026 non è bisestile
+    expect(isValidISODate("2028-02-29")).toBe(true);
+    expect(isValidISODate("hello")).toBe(false);
+    expect(isValidISODate("2026-2-3")).toBe(false);
+    expect(isValidTrip("hello")).toBe(false);
+    expect(isValidTrip("2026-02-31", "2026-03-10")).toBe(false);
+    expect(isValidTrip("2026-03-01", "2026-02-31")).toBe(false);
+    expect(isValidTrip("2026-03-01")).toBe(true);
+  });
+
+  it("stato riepilogo: fuori, dentro, ultimo giorno, attesa, oltre", () => {
+    // Fuori: 7 giorni a giugno, oggi 12/12/26 -> 83 disponibili, 90 consecutivi
+    const past = [trip("a", "2026-06-16", "2026-06-22")];
+    expect(getSummaryState(past, local("2026-12-12"))).toMatchObject({
+      kind: "outside",
+      heroNumber: 83,
+      daysAllowed: 90,
+      maxExit: "2027-03-11",
+    });
+    // Dentro dal 01/12: restabili 79 giorni oggi incluso, fino al 28/02/27
+    const inside = [...past, trip("b", "2026-12-01")];
+    expect(getSummaryState(inside, local("2026-12-12"))).toMatchObject({
+      kind: "inside",
+      heroNumber: 79,
+      maxExit: "2027-02-28",
+      currentStayDay: 12,
+    });
+    // Ultimo giorno: il numero grande vale 1, non 0
+    expect(getSummaryState([trip("a", "2026-09-14")], local("2026-12-12"))).toMatchObject({
+      kind: "lastDay",
+      heroNumber: 1,
+      maxExit: "2026-12-12",
+    });
+    // Fuori, deve aspettare: 90 giorni 15/04-13/07, controllo 11/10
+    expect(getSummaryState([trip("a", "2026-04-15", "2026-07-13")], local("2026-10-11"))).toMatchObject({
+      kind: "waiting",
+      heroNumber: 0,
+      nextEntry: "2026-10-12",
+      maxExit: "2027-01-09",
+    });
+    // Oltre il limite: 95 giorni nella finestra
+    expect(getSummaryState([trip("a", "2026-09-09", "2026-12-12")], local("2026-12-12"))).toMatchObject({
+      kind: "over",
+      heroNumber: 0,
+      used: 95,
+      overBy: 5,
+      inside: true,
     });
   });
 });

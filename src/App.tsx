@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "./components/Header";
 import TripForm from "./components/TripForm";
 import TripList from "./components/TripList";
@@ -7,16 +7,38 @@ import CalendarView from "./components/CalendarView";
 import SimulateEntry from "./components/SimulateEntry";
 import BackupControls from "./components/BackupControls";
 import { useLocalTrips } from "./utils/useLocalTrips";
-import { getComplianceStatus, simulateStay, isValidTrip, Trip } from "./utils/calculator";
+import { getComplianceStatus, simulateStay, isValidTrip, todayISO, tripContaining, Trip } from "./utils/calculator";
 import { useLanguage } from "./i18n/LanguageContext";
 import { APP_VERSION } from "./version";
 
 export default function App() {
   const { trips, addTrip, removeTrip, updateTrip, exportTrips, importTrips } = useLocalTrips();
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
-  // Viaggio simulato: condiviso tra la simulazione e il calendario
-  const [simEntry, setSimEntry] = useState("");
-  const [simExit, setSimExit] = useState("");
+  // Viaggio simulato: condiviso tra la simulazione e il calendario.
+  // Persistito in sessionStorage: se la WebView viene ricaricata a
+  // fold/unfold, rotazione o resize multi-window, le date non si perdono.
+  const [simEntry, setSimEntry] = useState(() => {
+    try {
+      return sessionStorage.getItem("sim-entry") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [simExit, setSimExit] = useState(() => {
+    try {
+      return sessionStorage.getItem("sim-exit") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("sim-entry", simEntry);
+      sessionStorage.setItem("sim-exit", simExit);
+    } catch {
+      // storage non disponibile: la simulazione resta in memoria
+    }
+  }, [simEntry, simExit]);
   const status = getComplianceStatus(trips);
   const { t } = useLanguage();
 
@@ -51,6 +73,22 @@ export default function App() {
     return stay.maxExit ? { entry: simEntry, exit: stay.maxExit } : null;
   })();
 
+  // Pulsante principale del riepilogo: registra ingresso/uscita di oggi
+  // senza duplicare un viaggio già in corso.
+  const handleEnterToday = () => {
+    const today = todayISO();
+    if (tripContaining(today, trips)) return;
+    addTrip(today, undefined);
+  };
+  const handleExitToday = () => {
+    const today = todayISO();
+    const current = trips.find(
+      (trip) => trip.entry <= today && (!trip.exit || trip.exit > today)
+    );
+    if (!current) return;
+    updateTrip(current.id, current.entry, today, current.entryCountry, current.exitCountry, current.note);
+  };
+
   const handleRemove = (id: string) => {
     if (editingTrip?.id === id) setEditingTrip(null);
     removeTrip(id);
@@ -60,7 +98,8 @@ export default function App() {
     <div className="app">
       <Header />
       <main className="app__main">
-        <Summary status={status} trips={trips} />
+        <div className="app__col app__col--primary">
+        <Summary status={status} trips={trips} onEnterToday={handleEnterToday} onExitToday={handleExitToday} />
         <TripForm
           trips={trips}
           onAdd={addTrip}
@@ -68,6 +107,8 @@ export default function App() {
           onUpdate={handleUpdate}
           onCancelEdit={handleCancelEdit}
         />
+        </div>
+        <div className="app__col app__col--secondary">
         <TripList
           trips={trips}
           onRemove={handleRemove}
@@ -84,6 +125,7 @@ export default function App() {
           onAddPlanned={handleAddPlanned}
         />
         <BackupControls exportTrips={exportTrips} importTrips={importTrips} />
+        </div>
       </main>
       <footer className="app__footer">
         <p className="app__notice">⚠️ {t.disclaimer}</p>

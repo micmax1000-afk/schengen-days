@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { todayISO } from "../utils/calculator";
+import { ImportResult } from "../utils/useLocalTrips";
 
 interface Props {
   exportTrips: () => string;
-  importTrips: (json: string) => boolean;
+  importTrips: (json: string) => ImportResult;
 }
 
 export default function BackupControls({ exportTrips, importTrips }: Props) {
@@ -57,8 +58,15 @@ export default function BackupControls({ exportTrips, importTrips }: Props) {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const ok = importTrips(String(reader.result));
-      setMessage(ok ? { type: "success", text: t.importSuccess } : { type: "error", text: t.importError });
+      const result = importTrips(String(reader.result));
+      setMessage(
+        result.ok
+          ? {
+              type: "success",
+              text: result.discarded > 0 ? t.importDiscarded(result.discarded) : t.importSuccess,
+            }
+          : { type: "error", text: t.importError }
+      );
     };
     reader.readAsText(file);
   };

@@ -92,6 +92,34 @@ export interface Dict {
   importSuccess: string;
   importError: string;
   importConfirm: string;
+  // Riepilogo essenziale e avvisi (v2.2.0)
+  statusFullShort: string;
+  daysAvailableToday: string;
+  daysLeftThisStay: string;
+  heroDaysLeftLabel: (n: number) => string;
+  overLimit: (used: number, over: number) => string;
+  daysLeft: string;
+  enterTodayUntil: string;
+  leaveBy: string;
+  leaveByToday: string;
+  canReenter: string;
+  tomorrow: string;
+  consecutiveDays: (n: number) => string;
+  dayInSchengen: (n: number) => string;
+  andStayUntil: (date: string, n: number) => string;
+  whyDetails: string;
+  hideDetails: string;
+  enteredToday: string;
+  exitedToday: string;
+  addShort: string;
+  tripOverLimitWarning: (date: string, used: number) => string;
+  saveAnyway: string;
+  plannedOverLimitWarning: (date: string, used: number) => string;
+  errorFutureNeedsExit: string;
+  importDiscarded: (n: number) => string;
+  detailsUsedPlannedWindow: (used: number, planned: number, from: string, to: string) => string;
+  detailsExpiring: (count: number, from: string, to: string) => string;
+  plannedNeedsExit: string;
 }
 
 export const translations: Record<Lang, Dict> = {
@@ -174,6 +202,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "voyage simulé",
     futureConflictWarning: (te, tx, used) => `⚠️ Attention : ce séjour ferait dépasser la limite de 90 jours pour votre séjour du ${te} au ${tx} (${used}/90 jours utilisés).`,
     footerNote: "Vos données restent uniquement sur cet appareil, dans le navigateur.",
+    statusFullShort: "Limite atteinte",
+    daysAvailableToday: "Jours disponibles aujourd'hui",
+    daysLeftThisStay: "Jours restants pour ce séjour",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "Jour restant : aujourd'hui" : "Jours restants, aujourd'hui inclus",
+    overLimit: (used, over) =>
+      `Vous êtes à ${used}/90 jours sur la fenêtre : ${over} ${over === 1 ? "jour" : "jours"} de trop.`,
+    daysLeft: "Jours restants",
+    enterTodayUntil: "En entrant aujourd'hui, vous pouvez rester jusqu'au",
+    leaveBy: "Vous devez partir au plus tard le",
+    leaveByToday: "Vous devez partir aujourd'hui",
+    canReenter: "Vous pourrez rentrer",
+    tomorrow: "demain",
+    consecutiveDays: (n) => `${n} jours consécutifs`,
+    dayInSchengen: (n) => `${n === 1 ? "1er" : `${n}e`} jour dans l'espace Schengen`,
+    andStayUntil: (date, n) => `et rester jusqu'au ${date} · ${n} jours`,
+    whyDetails: "Pourquoi ? Afficher les détails",
+    hideDetails: "Masquer les détails",
+    enteredToday: "Entrée aujourd'hui",
+    exitedToday: "Sortie aujourd'hui",
+    addShort: "+ Ajouter",
+    tripOverLimitWarning: (date, used) =>
+      `Attention : ce voyage dépasserait la limite 90/180. Le ${date}, vous seriez à ${used}/90 jours. Vous pouvez l'enregistrer quand même, par exemple pour un voyage déjà effectué.`,
+    saveAnyway: "Enregistrer quand même",
+    plannedOverLimitWarning: (date, used) =>
+      `Un voyage prévu dépasse la limite : le ${date}, vous seriez à ${used}/90 jours.`,
+    errorFutureNeedsExit:
+      "Un voyage futur nécessite aussi une date de sortie. Laissez la sortie vide uniquement si vous êtes déjà dans l'espace Schengen.",
+    importDiscarded: (n) =>
+      `Sauvegarde importée avec ${n} ${n === 1 ? "voyage écarté" : "voyages écartés"} pour dates non valides. Les autres voyages ont été importés correctement.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `${used}/90 jours utilisés sur les 180 derniers jours (fenêtre ${from} – ${to}), ${planned} jours prévus après aujourd'hui.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ${count === 1 ? "jour déjà passé sortira" : "jours déjà passés sortiront"} de la fenêtre entre le ${from} et le ${to}, libérant de la place pendant votre séjour : c'est pourquoi un séjour consécutif peut dépasser les jours disponibles aujourd'hui.`,
+    plannedNeedsExit: "Prévu — ajoutez une date de sortie",
   },
   he: {
     appTitle: "מחשבון ימי שנגן",
@@ -247,6 +310,40 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "נסיעה מדומה",
     futureConflictWarning: (te, tx, used) => `⚠️ שים לב: נסיעה זו תגרום לחריגה ממגבלת 90 הימים עבור הנסיעה שלך מ-${te} עד ${tx} (נוצלו ${used}/90 ימים).`,
     footerNote: "הנתונים שלך נשארים רק במכשיר זה, בדפדפן.",
+    statusFullShort: "הגעת למגבלה",
+    daysAvailableToday: "ימים זמינים היום",
+    daysLeftThisStay: "ימים שנותרו בשהייה זו",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "יום שעוד אפשר להישאר: היום" : "ימים שעוד אפשר להישאר, כולל היום",
+    overLimit: (used, over) => `יש לך ${used}/90 ימים בחלון: חריגה של ${over} ימים.`,
+    daysLeft: "ימים שנותרו",
+    enterTodayUntil: "אם תיכנס היום תוכל להישאר עד",
+    leaveBy: "עליך לצאת עד",
+    leaveByToday: "עליך לצאת היום",
+    canReenter: "תוכל להיכנס שוב",
+    tomorrow: "מחר",
+    consecutiveDays: (n) => `${n} ימים רצופים`,
+    dayInSchengen: (n) => `היום ה־${n} בשנגן`,
+    andStayUntil: (date, n) => `ולהישאר עד ${date} · ${n} ימים`,
+    whyDetails: "למה? הצג פרטים",
+    hideDetails: "הסתר פרטים",
+    enteredToday: "נכנסתי היום",
+    exitedToday: "יצאתי היום",
+    addShort: "+ הוסף",
+    tripOverLimitWarning: (date, used) =>
+      `שים לב: הנסיעה הזו תחרוג ממגבלת 90/180. ב־${date} תגיע ל־${used}/90 ימים. אפשר לשמור בכל זאת, למשל כדי לתעד נסיעה שכבר בוצעה.`,
+    saveAnyway: "שמור בכל זאת",
+    plannedOverLimitWarning: (date, used) =>
+      `נסיעה מתוכננת חורגת מהמגבלה: ב־${date} תגיע ל־${used}/90 ימים.`,
+    errorFutureNeedsExit:
+      "לנסיעה עתידית נדרש גם תאריך יציאה. השאר את היציאה ריקה רק אם אתה כבר באזור שנגן.",
+    importDiscarded: (n) =>
+      `הגיבוי יובא, ${n} נסיעות נדחו בגלל תאריכים לא תקינים. שאר הנסיעות יובאו כראוי.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `נוצלו ${used}/90 ימים ב־180 הימים האחרונים (חלון ${from} – ${to}), ${planned} ימים מתוכננים אחרי היום.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ימים שכבר עברו יצאו מהחלון בין ${from} ל־${to} ויפנו מקום בזמן השהייה: לכן שהייה רצופה יכולה לעלות על הימים הזמינים היום.`,
+    plannedNeedsExit: "מתוכננת — הוסף תאריך יציאה",
     backupTitle: "גיבוי נתונים",
     exportBackup: "ייצוא גיבוי",
     shareBackup: "שתף גיבוי",
@@ -334,6 +431,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "viaggio simulato",
     futureConflictWarning: (te, tx, used) => `⚠️ Attenzione: questo viaggio farebbe superare il limite di 90 giorni per il tuo viaggio dal ${te} al ${tx} (${used}/90 giorni usati).`,
     footerNote: "I dati restano solo su questo dispositivo, nel browser.",
+    statusFullShort: "Limite raggiunto",
+    daysAvailableToday: "Giorni disponibili oggi",
+    daysLeftThisStay: "Giorni restanti in questo soggiorno",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "Giorno che puoi ancora restare: oggi" : "Giorni che puoi ancora restare, oggi incluso",
+    overLimit: (used, over) =>
+      `Risulti a ${used}/90 giorni nella finestra: sei oltre di ${over} ${over === 1 ? "giorno" : "giorni"}.`,
+    daysLeft: "Giorni restanti",
+    enterTodayUntil: "Entrando oggi puoi restare fino al",
+    leaveBy: "Devi uscire entro il",
+    leaveByToday: "Devi uscire entro oggi",
+    canReenter: "Potrai rientrare",
+    tomorrow: "domani",
+    consecutiveDays: (n) => `${n} giorni consecutivi`,
+    dayInSchengen: (n) => `${n}° giorno in Schengen`,
+    andStayUntil: (date, n) => `e restare fino al ${date} · ${n} giorni`,
+    whyDetails: "Perché? Mostra dettagli",
+    hideDetails: "Nascondi dettagli",
+    enteredToday: "Ingresso oggi",
+    exitedToday: "Uscita oggi",
+    addShort: "+ Aggiungi",
+    tripOverLimitWarning: (date, used) =>
+      `Attenzione: con questo viaggio supereresti il limite 90/180. Il ${date} risulteresti a ${used}/90 giorni. Puoi salvarlo comunque, ad esempio per registrare un viaggio già fatto.`,
+    saveAnyway: "Salva comunque",
+    plannedOverLimitWarning: (date, used) =>
+      `Un viaggio pianificato supera il limite: il ${date} risulteresti a ${used}/90 giorni.`,
+    errorFutureNeedsExit:
+      "Per un viaggio futuro serve anche la data di uscita. Lascia l'uscita vuota solo se sei già in area Schengen.",
+    importDiscarded: (n) =>
+      `Backup importato con ${n} ${n === 1 ? "viaggio scartato" : "viaggi scartati"} per date non valide. Gli altri viaggi sono stati importati correttamente.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `Usati ${used}/90 giorni negli ultimi 180 giorni (finestra ${from} – ${to}), ${planned} giorni pianificati dopo oggi.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ${count === 1 ? "giorno già trascorso uscirà" : "giorni già trascorsi usciranno"} dalla finestra tra il ${from} e il ${to}, liberando spazio mentre sei dentro: per questo il soggiorno consecutivo possibile può superare i giorni disponibili oggi.`,
+    plannedNeedsExit: "Pianificato — aggiungi una data di uscita",
   },
   en: {
     appTitle: "Schengen Days Unofficial",
@@ -414,6 +546,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "simulated trip",
     futureConflictWarning: (te, tx, used) => `⚠️ Warning: this trip would exceed the 90-day limit for your trip from ${te} to ${tx} (${used}/90 days used).`,
     footerNote: "Your data stays only on this device, in the browser.",
+    statusFullShort: "Limit reached",
+    daysAvailableToday: "Days available today",
+    daysLeftThisStay: "Days left in this stay",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "Day you can still stay: today" : "Days you can still stay, including today",
+    overLimit: (used, over) =>
+      `You are at ${used}/90 days in the window: ${over} ${over === 1 ? "day" : "days"} over the limit.`,
+    daysLeft: "Days left",
+    enterTodayUntil: "Entering today, you can stay until",
+    leaveBy: "You must leave by",
+    leaveByToday: "You must leave by today",
+    canReenter: "You can re-enter",
+    tomorrow: "tomorrow",
+    consecutiveDays: (n) => `${n} consecutive days`,
+    dayInSchengen: (n) => `Day ${n} in Schengen`,
+    andStayUntil: (date, n) => `and stay until ${date} · ${n} days`,
+    whyDetails: "Why? Show details",
+    hideDetails: "Hide details",
+    enteredToday: "Entered today",
+    exitedToday: "Left today",
+    addShort: "+ Add",
+    tripOverLimitWarning: (date, used) =>
+      `Warning: this trip would exceed the 90/180 limit. On ${date} you would be at ${used}/90 days. You can save it anyway, for example to record a trip already taken.`,
+    saveAnyway: "Save anyway",
+    plannedOverLimitWarning: (date, used) =>
+      `A planned trip exceeds the limit: on ${date} you would be at ${used}/90 days.`,
+    errorFutureNeedsExit:
+      "A future trip also needs an exit date. Leave the exit blank only if you are already in the Schengen area.",
+    importDiscarded: (n) =>
+      `Backup imported with ${n} ${n === 1 ? "trip" : "trips"} discarded due to invalid dates. The other trips were imported correctly.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `${used}/90 days used in the last 180 days (window ${from} – ${to}), ${planned} planned days after today.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ${count === 1 ? "day already spent will leave" : "days already spent will leave"} the window between ${from} and ${to}, freeing up space while you are inside: that is why a consecutive stay can exceed the days available today.`,
+    plannedNeedsExit: "Planned — add an exit date",
   },
   zh: {
     appTitle: "申根天数计算器",
@@ -494,6 +661,37 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "模拟行程",
     futureConflictWarning: (te, tx, used) => `⚠️ 注意：此次行程会导致您从 ${te} 到 ${tx} 的行程超过90天限制（已使用 ${used}/90 天）。`,
     footerNote: "数据仅保存在本设备浏览器中。",
+    statusFullShort: "已达上限",
+    daysAvailableToday: "今天可用天数",
+    daysLeftThisStay: "本次停留剩余天数",
+    heroDaysLeftLabel: () => "还可停留天数（含今天）",
+    overLimit: (used, over) => `您在该窗口内为 ${used}/90 天，超出上限 ${over} 天。`,
+    daysLeft: "剩余天数",
+    enterTodayUntil: "今天入境可停留至",
+    leaveBy: "须于以下日期前离境",
+    leaveByToday: "须于今天离境",
+    canReenter: "可再次入境",
+    tomorrow: "明天",
+    consecutiveDays: (n) => `连续 ${n} 天`,
+    dayInSchengen: (n) => `在申根区的第 ${n} 天`,
+    andStayUntil: (date, n) => `并可停留至 ${date} · ${n} 天`,
+    whyDetails: "为什么？显示详情",
+    hideDetails: "隐藏详情",
+    enteredToday: "今天入境",
+    exitedToday: "今天离境",
+    addShort: "+ 添加",
+    tripOverLimitWarning: (date, used) =>
+      `注意：此行程将超过 90/180 上限。${date} 时将达到 ${used}/90 天。仍可保存，例如用于记录已完成的行程。`,
+    saveAnyway: "仍要保存",
+    plannedOverLimitWarning: (date, used) =>
+      `有一项计划行程超过上限：${date} 时将达到 ${used}/90 天。`,
+    errorFutureNeedsExit: "未来行程也需要离境日期。只有已在申根区内时才可将离境日期留空。",
+    importDiscarded: (n) => `备份已导入，${n} 项行程因日期无效被舍弃，其余行程已正确导入。`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `过去 180 天已使用 ${used}/90 天（窗口 ${from} – ${to}），今天之后计划 ${planned} 天。`,
+    detailsExpiring: (count, from, to) =>
+      `已有 ${count} 天将在 ${from} 至 ${to} 之间离开该窗口，在您停留期间释放空间：因此连续停留天数可以超过今天可用天数。`,
+    plannedNeedsExit: "已计划 — 请添加离境日期",
   },
   ar: {
     appTitle: "حاسبة أيام شنغن",
@@ -574,6 +772,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "رحلة محاكاة",
     futureConflictWarning: (te, tx, used) => `⚠️ تنبيه: ستؤدي هذه الرحلة إلى تجاوز حد الـ90 يومًا لرحلتك من ${te} إلى ${tx} (تم استخدام ${used}/90 يومًا).`,
     footerNote: "تبقى بياناتك فقط على هذا الجهاز، في المتصفح.",
+    statusFullShort: "تم بلوغ الحد",
+    daysAvailableToday: "الأيام المتاحة اليوم",
+    daysLeftThisStay: "الأيام المتبقية في هذه الإقامة",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "يوم يمكنك البقاء فيه: اليوم" : "أيام يمكنك البقاء فيها، بما فيها اليوم",
+    overLimit: (used, over) =>
+      `لديك ${used}/90 يومًا في الفترة: تجاوزت الحد بمقدار ${over} يومًا.`,
+    daysLeft: "الأيام المتبقية",
+    enterTodayUntil: "إذا دخلت اليوم يمكنك البقاء حتى",
+    leaveBy: "يجب أن تغادر بحلول",
+    leaveByToday: "يجب أن تغادر اليوم",
+    canReenter: "يمكنك الدخول مجددًا",
+    tomorrow: "غدًا",
+    consecutiveDays: (n) => `${n} يومًا متتاليًا`,
+    dayInSchengen: (n) => `اليوم ${n} في شنغن`,
+    andStayUntil: (date, n) => `والبقاء حتى ${date} · ${n} يومًا`,
+    whyDetails: "لماذا؟ إظهار التفاصيل",
+    hideDetails: "إخفاء التفاصيل",
+    enteredToday: "دخلت اليوم",
+    exitedToday: "غادرت اليوم",
+    addShort: "+ إضافة",
+    tripOverLimitWarning: (date, used) =>
+      `تنبيه: هذه الرحلة ستتجاوز حد 90/180. في ${date} ستصل إلى ${used}/90 يومًا. يمكنك حفظها على أي حال، مثلًا لتسجيل رحلة تمت بالفعل.`,
+    saveAnyway: "الحفظ على أي حال",
+    plannedOverLimitWarning: (date, used) =>
+      `رحلة مخطط لها تتجاوز الحد: في ${date} ستصل إلى ${used}/90 يومًا.`,
+    errorFutureNeedsExit:
+      "الرحلة المستقبلية تحتاج أيضًا إلى تاريخ مغادرة. اترك المغادرة فارغة فقط إذا كنت داخل منطقة شنغن بالفعل.",
+    importDiscarded: (n) =>
+      `تم استيراد النسخة الاحتياطية مع استبعاد ${n} رحلة بسبب تواريخ غير صالحة. تم استيراد الرحلات الأخرى بشكل صحيح.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `تم استخدام ${used}/90 يومًا في آخر 180 يومًا (الفترة ${from} – ${to})، و${planned} يومًا مخططًا لها بعد اليوم.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} يومًا من الأيام الماضية ستخرج من الفترة بين ${from} و${to}، مما يحرر مساحة أثناء وجودك بالداخل: لهذا يمكن أن تتجاوز الإقامة المتتالية الأيام المتاحة اليوم.`,
+    plannedNeedsExit: "مخطط لها — أضف تاريخ مغادرة",
   },
   es: {
     appTitle: "Calculadora de días Schengen",
@@ -654,6 +887,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "viaje simulado",
     futureConflictWarning: (te, tx, used) => `⚠️ Atención: este viaje haría superar el límite de 90 días para tu viaje del ${te} al ${tx} (${used}/90 días usados).`,
     footerNote: "Tus datos permanecen solo en este dispositivo, en el navegador.",
+    statusFullShort: "Límite alcanzado",
+    daysAvailableToday: "Días disponibles hoy",
+    daysLeftThisStay: "Días restantes en esta estancia",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "Día que aún puedes quedarte: hoy" : "Días que aún puedes quedarte, hoy incluido",
+    overLimit: (used, over) =>
+      `Estás en ${used}/90 días en la ventana: ${over} ${over === 1 ? "día" : "días"} por encima del límite.`,
+    daysLeft: "Días restantes",
+    enterTodayUntil: "Si entras hoy, puedes quedarte hasta el",
+    leaveBy: "Debes salir a más tardar el",
+    leaveByToday: "Debes salir hoy",
+    canReenter: "Podrás volver a entrar",
+    tomorrow: "mañana",
+    consecutiveDays: (n) => `${n} días consecutivos`,
+    dayInSchengen: (n) => `Día ${n} en Schengen`,
+    andStayUntil: (date, n) => `y quedarte hasta el ${date} · ${n} días`,
+    whyDetails: "¿Por qué? Mostrar detalles",
+    hideDetails: "Ocultar detalles",
+    enteredToday: "Entrada hoy",
+    exitedToday: "Salida hoy",
+    addShort: "+ Añadir",
+    tripOverLimitWarning: (date, used) =>
+      `Atención: este viaje superaría el límite 90/180. El ${date} estarías en ${used}/90 días. Puedes guardarlo de todos modos, por ejemplo para registrar un viaje ya realizado.`,
+    saveAnyway: "Guardar de todos modos",
+    plannedOverLimitWarning: (date, used) =>
+      `Un viaje planificado supera el límite: el ${date} estarías en ${used}/90 días.`,
+    errorFutureNeedsExit:
+      "Un viaje futuro también necesita fecha de salida. Deja la salida vacía solo si ya estás en el espacio Schengen.",
+    importDiscarded: (n) =>
+      `Copia importada con ${n} ${n === 1 ? "viaje descartado" : "viajes descartados"} por fechas no válidas. Los demás viajes se importaron correctamente.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `${used}/90 días usados en los últimos 180 días (ventana ${from} – ${to}), ${planned} días planificados después de hoy.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ${count === 1 ? "día ya transcurrido saldrá" : "días ya transcurridos saldrán"} de la ventana entre el ${from} y el ${to}, liberando espacio mientras estás dentro: por eso una estancia consecutiva puede superar los días disponibles hoy.`,
+    plannedNeedsExit: "Planificado: añade una fecha de salida",
   },
   pt: {
     appTitle: "Calculadora de Dias Schengen",
@@ -734,6 +1002,41 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "viagem simulada",
     futureConflictWarning: (te, tx, used) => `⚠️ Atenção: esta viagem faria ultrapassar o limite de 90 dias para a sua viagem de ${te} a ${tx} (${used}/90 dias usados).`,
     footerNote: "Os seus dados permanecem apenas neste dispositivo, no navegador.",
+    statusFullShort: "Limite atingido",
+    daysAvailableToday: "Dias disponíveis hoje",
+    daysLeftThisStay: "Dias restantes nesta estadia",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "Dia que ainda pode ficar: hoje" : "Dias que ainda pode ficar, hoje incluído",
+    overLimit: (used, over) =>
+      `Está com ${used}/90 dias na janela: ${over} ${over === 1 ? "dia" : "dias"} acima do limite.`,
+    daysLeft: "Dias restantes",
+    enterTodayUntil: "Se entrar hoje, pode ficar até",
+    leaveBy: "Deve sair até",
+    leaveByToday: "Deve sair hoje",
+    canReenter: "Poderá voltar a entrar",
+    tomorrow: "amanhã",
+    consecutiveDays: (n) => `${n} dias consecutivos`,
+    dayInSchengen: (n) => `Dia ${n} no espaço Schengen`,
+    andStayUntil: (date, n) => `e ficar até ${date} · ${n} dias`,
+    whyDetails: "Porquê? Mostrar detalhes",
+    hideDetails: "Ocultar detalhes",
+    enteredToday: "Entrada hoje",
+    exitedToday: "Saída hoje",
+    addShort: "+ Adicionar",
+    tripOverLimitWarning: (date, used) =>
+      `Atenção: esta viagem ultrapassaria o limite 90/180. Em ${date} estaria com ${used}/90 dias. Pode guardá-la na mesma, por exemplo para registar uma viagem já feita.`,
+    saveAnyway: "Guardar na mesma",
+    plannedOverLimitWarning: (date, used) =>
+      `Uma viagem planeada ultrapassa o limite: em ${date} estaria com ${used}/90 dias.`,
+    errorFutureNeedsExit:
+      "Uma viagem futura também precisa de data de saída. Deixe a saída vazia apenas se já estiver no espaço Schengen.",
+    importDiscarded: (n) =>
+      `Backup importado com ${n} ${n === 1 ? "viagem descartada" : "viagens descartadas"} por datas inválidas. As outras viagens foram importadas corretamente.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `${used}/90 dias usados nos últimos 180 dias (janela ${from} – ${to}), ${planned} dias planeados depois de hoje.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} ${count === 1 ? "dia já passado sairá" : "dias já passados sairão"} da janela entre ${from} e ${to}, libertando espaço enquanto estiver dentro: é por isso que uma estadia consecutiva pode ultrapassar os dias disponíveis hoje.`,
+    plannedNeedsExit: "Planeado — adicione uma data de saída",
   },
   ru: {
     appTitle: "Калькулятор дней Шенгена",
@@ -814,6 +1117,40 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "смоделированная поездка",
     futureConflictWarning: (te, tx, used) => `⚠️ Внимание: эта поездка приведёт к превышению лимита в 90 дней для вашей поездки с ${te} по ${tx} (использовано ${used}/90 дней).`,
     footerNote: "Ваши данные хранятся только на этом устройстве, в браузере.",
+    statusFullShort: "Лимит достигнут",
+    daysAvailableToday: "Доступно дней сегодня",
+    daysLeftThisStay: "Осталось дней в этой поездке",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "День, который ещё можно остаться: сегодня" : "Дней ещё можно остаться, включая сегодня",
+    overLimit: (used, over) => `У вас ${used}/90 дней в окне: превышение — ${over} дн.`,
+    daysLeft: "Осталось дней",
+    enterTodayUntil: "Если въехать сегодня, можно остаться до",
+    leaveBy: "Нужно выехать не позднее",
+    leaveByToday: "Нужно выехать сегодня",
+    canReenter: "Можно будет въехать снова",
+    tomorrow: "завтра",
+    consecutiveDays: (n) => `${n} дней подряд`,
+    dayInSchengen: (n) => `${n}-й день в Шенгене`,
+    andStayUntil: (date, n) => `и остаться до ${date} · ${n} дн.`,
+    whyDetails: "Почему? Показать детали",
+    hideDetails: "Скрыть детали",
+    enteredToday: "Въезд сегодня",
+    exitedToday: "Выезд сегодня",
+    addShort: "+ Добавить",
+    tripOverLimitWarning: (date, used) =>
+      `Внимание: эта поездка превысит лимит 90/180. ${date} у вас будет ${used}/90 дней. Можно сохранить всё равно, например чтобы записать уже совершённую поездку.`,
+    saveAnyway: "Сохранить всё равно",
+    plannedOverLimitWarning: (date, used) =>
+      `Запланированная поездка превышает лимит: ${date} у вас будет ${used}/90 дней.`,
+    errorFutureNeedsExit:
+      "Для будущей поездки нужна также дата выезда. Оставляйте выезд пустым, только если вы уже в Шенгенской зоне.",
+    importDiscarded: (n) =>
+      `Резервная копия импортирована, отброшено поездок из-за недействительных дат: ${n}. Остальные поездки импортированы правильно.`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `Использовано ${used}/90 дней за последние 180 дней (окно ${from} – ${to}), запланировано после сегодняшнего дня: ${planned} дн.`,
+    detailsExpiring: (count, from, to) =>
+      `${count} дн. из уже проведённых выйдут из окна с ${from} по ${to}, освобождая место во время пребывания: поэтому непрерывное пребывание может превышать число дней, доступных сегодня.`,
+    plannedNeedsExit: "Запланировано — добавьте дату выезда",
   },
   hi: {
     appTitle: "शेंगेन डेज़ कैलकुलेटर",
@@ -894,5 +1231,39 @@ export const translations: Record<Lang, Dict> = {
     legendSimulated: "सिम्युलेटेड यात्रा",
     futureConflictWarning: (te, tx, used) => `⚠️ चेतावनी: यह यात्रा आपकी ${te} से ${tx} तक की यात्रा के लिए 90-दिन की सीमा को पार कर देगी (${used}/90 दिन उपयोग किए गए)।`,
     footerNote: "आपका डेटा केवल इस डिवाइस पर, ब्राउज़र में रहता है।",
+    statusFullShort: "सीमा पूरी हो गई",
+    daysAvailableToday: "आज उपलब्ध दिन",
+    daysLeftThisStay: "इस प्रवास में शेष दिन",
+    heroDaysLeftLabel: (n) =>
+      n === 1 ? "दिन जब आप रह सकते हैं: आज" : "दिन जब आप रह सकते हैं, आज सहित",
+    overLimit: (used, over) => `आप विंडो में ${used}/90 दिन पर हैं: सीमा से ${over} दिन अधिक।`,
+    daysLeft: "शेष दिन",
+    enterTodayUntil: "आज प्रवेश करने पर आप रह सकते हैं",
+    leaveBy: "आपको इस तारीख तक निकलना होगा",
+    leaveByToday: "आपको आज ही निकलना होगा",
+    canReenter: "आप फिर प्रवेश कर सकेंगे",
+    tomorrow: "कल",
+    consecutiveDays: (n) => `लगातार ${n} दिन`,
+    dayInSchengen: (n) => `शेंगेन में ${n}वाँ दिन`,
+    andStayUntil: (date, n) => `और ${date} तक रह सकते हैं · ${n} दिन`,
+    whyDetails: "क्यों? विवरण दिखाएँ",
+    hideDetails: "विवरण छिपाएँ",
+    enteredToday: "आज प्रवेश",
+    exitedToday: "आज निकास",
+    addShort: "+ जोड़ें",
+    tripOverLimitWarning: (date, used) =>
+      `ध्यान दें: यह यात्रा 90/180 सीमा से अधिक होगी। ${date} को आप ${used}/90 दिन पर होंगे। फिर भी सहेज सकते हैं, उदाहरण के लिए पहले से की गई यात्रा दर्ज करने के लिए।`,
+    saveAnyway: "फिर भी सहेजें",
+    plannedOverLimitWarning: (date, used) =>
+      `एक नियोजित यात्रा सीमा से अधिक है: ${date} को आप ${used}/90 दिन पर होंगे।`,
+    errorFutureNeedsExit:
+      "भविष्य की यात्रा के लिए निकास तिथि भी आवश्यक है। निकास तभी खाली छोड़ें जब आप पहले से शेंगेन क्षेत्र में हों।",
+    importDiscarded: (n) =>
+      `बैकअप आयात हुआ, अमान्य तिथियों के कारण ${n} यात्राएँ छोड़ी गईं। अन्य यात्राएँ सही ढंग से आयात हुईं।`,
+    detailsUsedPlannedWindow: (used, planned, from, to) =>
+      `पिछले 180 दिनों में ${used}/90 दिन उपयोग हुए (विंडो ${from} – ${to}), आज के बाद ${planned} दिन नियोजित हैं।`,
+    detailsExpiring: (count, from, to) =>
+      `बीते हुए ${count} दिन ${from} और ${to} के बीच विंडो से बाहर हो जाएँगे, जिससे आपके अंदर रहते हुए जगह बनेगी: इसलिए लगातार प्रवास आज उपलब्ध दिनों से अधिक हो सकता है।`,
+    plannedNeedsExit: "नियोजित — निकास तिथि जोड़ें",
   },
 };
