@@ -15,6 +15,7 @@ import { APP_VERSION } from "./version";
 export default function App() {
   const { trips, addTrip, removeTrip, updateTrip, exportTrips, importTrips } = useLocalTrips();
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
+  const [showReport, setShowReport] = useState(false);
   // Viaggio simulato: condiviso tra la simulazione e il calendario.
   // Persistito in sessionStorage: se la WebView viene ricaricata a
   // fold/unfold, rotazione o resize multi-window, le date non si perdono.
@@ -116,6 +117,7 @@ export default function App() {
           onEdit={handleEdit}
           editingId={editingTrip?.id}
           remainingDays={status.remaining}
+          onShowPdf={() => setShowReport(true)}
         />
         <CalendarView trips={trips} simulated={simRange} />
         <SimulateEntry
@@ -185,7 +187,9 @@ export default function App() {
         </p>
         <p className="app__version">v{APP_VERSION}</p>
       </footer>
-      <PrintReport trips={trips} status={status} />
+      {showReport && (
+        <PrintReport trips={trips} status={status} onClose={() => setShowReport(false)} />
+      )}
     </div>
   );
 }
