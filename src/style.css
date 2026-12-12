@@ -1,16 +1,19 @@
 @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap");
 
+/* Palette StampDays (grafica pubblicata): blu passaporto, giallo, azzurro chiaro.
+   I nomi --petrol* restano per non toccare ogni regola: ora valgono il blu brand. */
 :root {
-  --ink: #14213d;
-  --ink-soft: #5b6470;
-  --ink-faint: #9098a3;
-  --paper: #f6f4ef;
+  --ink: #0b1f3a;
+  --ink-soft: #5a6b82;
+  --ink-faint: #8a99ae;
+  --paper: #eef2f8;
   --card: #ffffff;
-  --paper-line: #e6e2d8;
-  --petrol: #0f5257;
-  --petrol-light: #16777d;
-  --petrol-tint: #e6f0ef;
-  --window-tint: #eef2e9;
+  --paper-line: #d7e0ee;
+  --petrol: #00339c;
+  --petrol-light: #0a4fc0;
+  --petrol-tint: #e3ebfa;
+  --window-tint: #e8eef8;
+  --brand-yellow: #ffc400;
   --stamp-red: #b23a2e;
   --red-tint: #fbeceb;
   --amber: #c98a1f;
@@ -19,9 +22,9 @@
   --orange: #d9661f;
   --orange-dark: #9a4310;
   --orange-tint: #fdebdf;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 4px 16px rgba(20, 33, 61, 0.06);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(0, 51, 156, 0.06), 0 6px 20px rgba(0, 51, 156, 0.08);
   --mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -62,19 +65,24 @@ select {
 /* ---------- Intestazione ---------- */
 
 .app-header {
-  margin-bottom: 20px;
-}
-
-.app-header__controls {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 8px;
+  background: var(--petrol);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  padding: 14px 16px;
 }
 
 .app-header__top {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.app-header__logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  flex-shrink: 0;
 }
 
 .app-header__text {
@@ -82,42 +90,42 @@ select {
   min-width: 0;
 }
 
-.app-header__stamp {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: var(--petrol);
-  border: 2px solid var(--petrol);
-  border-radius: 999px;
-  padding: 6px 10px;
-  transform: rotate(-6deg);
-  white-space: nowrap;
+.app-header__controls {
   flex-shrink: 0;
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.3rem;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #fff;
 }
 
 .app-header p {
-  margin: 4px 0 0;
-  font-size: 0.85rem;
-  line-height: 1.35;
-  color: var(--ink-soft);
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--brand-yellow);
 }
 
 .language-switcher {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 600;
   min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--paper-line);
+  padding: 6px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
   border-radius: 999px;
-  background: var(--card);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  max-width: 42vw;
+}
+
+.language-switcher option {
   color: var(--ink);
-  max-width: 60%;
+  background: #fff;
 }
 
 /* ---------- Layout comune delle schede ---------- */
@@ -177,7 +185,7 @@ select {
 .simulate__form input[type="date"] {
   font-family: var(--mono);
   padding-left: 42px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230f5257' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2300339c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 10h18'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 12px center;
 }
@@ -194,7 +202,7 @@ select {
 .simulate__form input:focus {
   outline: none;
   border-color: var(--petrol-light);
-  box-shadow: 0 0 0 3px rgba(22, 119, 125, 0.15);
+  box-shadow: 0 0 0 3px rgba(0, 51, 156, 0.16);
   background-color: var(--card);
 }
 
@@ -216,7 +224,7 @@ select {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 5px;
+  height: 7px;
   background: var(--petrol);
 }
 
@@ -398,7 +406,7 @@ a:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 input:focus-visible {
-  outline: 3px solid rgba(22, 119, 125, 0.45);
+  outline: 3px solid rgba(0, 51, 156, 0.45);
   outline-offset: 2px;
 }
 
@@ -426,10 +434,10 @@ input:focus-visible {
   display: block;
   width: 100%;
   margin-top: 16px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--petrol);
-  color: #fff;
+  border: 2px solid var(--petrol);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--petrol);
   padding: 15px 16px;
   font-size: 1rem;
   font-weight: 700;
@@ -437,7 +445,7 @@ input:focus-visible {
 }
 
 .summary__cta:hover {
-  background: var(--petrol-light);
+  background: var(--petrol-tint);
 }
 
 /* ---------- Modulo viaggio ---------- */
@@ -559,10 +567,10 @@ input:focus-visible {
 .trip-form button {
   flex: 1;
   min-height: 48px;
-  background: var(--petrol);
-  color: #fff;
-  border: none;
-  border-radius: 999px;
+  background: var(--card);
+  color: var(--petrol);
+  border: 2px solid var(--petrol);
+  border-radius: 16px;
   padding: 12px 20px;
   font-weight: 600;
   font-size: 1rem;
@@ -571,7 +579,7 @@ input:focus-visible {
 }
 
 .trip-form button:hover {
-  background: var(--petrol-light);
+  background: var(--petrol-tint);
 }
 
 .trip-form button:active {
@@ -596,8 +604,28 @@ input:focus-visible {
   align-items: center;
   gap: 8px;
   margin: 4px 0 10px;
+  flex-wrap: wrap;
   font-size: 1.05rem;
   letter-spacing: -0.01em;
+}
+
+.trips__pdf {
+  margin-inline-start: auto;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--paper-line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--petrol);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.trips__pdf:hover {
+  background: var(--petrol-tint);
+  border-color: var(--petrol-light);
 }
 
 .trips__count {
@@ -894,7 +922,7 @@ input:focus-visible {
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 4px,
-    rgba(22, 119, 125, 0.14) 4px 7px
+    rgba(0, 51, 156, 0.14) 4px 7px
   );
   box-shadow: inset 0 0 0 2px var(--petrol-light);
 }
@@ -1338,5 +1366,68 @@ input:focus-visible {
 
   .summary {
     padding: 18px 16px 14px;
+  }
+}
+
+/* ---------- Report PDF (stampa) ---------- */
+.print-report {
+  display: none;
+}
+
+@media print {
+  .app > *:not(.print-report) {
+    display: none !important;
+  }
+
+  .app {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-report {
+    display: block;
+    color: #0b1f3a;
+    font-family: system-ui, sans-serif;
+  }
+
+  .print-report h1 {
+    font-size: 1.4rem;
+    margin: 0 0 2px;
+    color: #00339c;
+  }
+
+  .print-report h2 {
+    font-size: 1rem;
+    margin: 0 0 14px;
+    color: #5a6b82;
+    font-weight: 600;
+  }
+
+  .print-report table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .print-report th,
+  .print-report td {
+    border-bottom: 1px solid #d7e0ee;
+    padding: 7px 8px;
+    text-align: start;
+  }
+
+  .print-report th {
+    color: #00339c;
+  }
+
+  .print-report__total {
+    margin-top: 14px;
+    font-weight: 700;
+  }
+
+  .print-report__note {
+    margin-top: 18px;
+    font-size: 0.75rem;
+    color: #5a6b82;
   }
 }

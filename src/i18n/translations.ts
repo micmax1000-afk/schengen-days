@@ -124,8 +124,8 @@ export interface Dict {
 
 export const translations: Record<Lang, Dict> = {
   fr: {
-    appTitle: "Calculateur de jours Schengen",
-    appSubtitle: "Suivez vos jours dans l'espace Schengen",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "Langue du système",
     entryCountry: "Pays d'entrée",
     exitCountry: "Pays de sortie",
@@ -239,8 +239,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Prévu — ajoutez une date de sortie",
   },
   he: {
-    appTitle: "מחשבון ימי שנגן",
-    appSubtitle: "עקוב אחר הימים שלך באזור שנגן",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "שפת המערכת",
     entryDate: "תאריך כניסה",
     ongoingHint: "השאירו ריק אם עדיין בעיצומה",
@@ -271,7 +271,7 @@ export const translations: Record<Lang, Dict> = {
     nextEntryLabel: "הכניסה הבאה",
     stayUntilLabel: "אפשר להישאר עד",
     todayLabel: "היום",
-    statusOver: "המגבלה חורגה!",
+    statusOver: "חריגה מהמגבלה!",
     tripsTitle: "הנסיעות שלך",
     currentTripProjection: (ed, u, r) => `בהשלמת נסיעה זו כמתוכנן (עד ${ed}), תהיה בסך הכל ניצול של ${u} ימים, עם ${r} נותרים.`,
     legendTrip: "יום בשנגן",
@@ -290,7 +290,7 @@ export const translations: Record<Lang, Dict> = {
     simulateOver: (d) => `🔴 בהתבסס על הנסיעות הרשומות, בתאריך ${d} כבר תהיה מעבר למגבלה: לא תוכל להיכנס באותו יום מבלי לחרוג מכלל 90/180 הימים.`,
     disclaimer: "אפליקציה עצמאית, שאינה קשורה לאיחוד האירופי או לכל ממשלה.",
     privacyLink: "מדיניות פרטיות",
-    liabilityDisclaimer: "אפליקציה זו היא כלי חישוב עצמאי ואינה מעניקה כל זכות שהייה. המפתח לא יישא באחריות בשום מקרה לנזקים ישירים, עקיפים, אגביים או תוצאתיים מכל סוג שהוא הנובעים משימוש או מאי-יכולת שימוש באפליקציה זו. תמיד ודאו את ימיכם באתרים הרשמיים של הרשויות האירופיות לפני הנסיעה.",
+    liabilityDisclaimer: "אפליקציה זו היא כלי חישוב עצמאי ואינה מעניקה כל זכות שהייה. המפתח לא יישא באחריות בשום מקרה לנזקים ישירים, עקיפים, אגביים או תוצאתיים מכל סוג שהוא הנובעים משימוש או מאי-יכולת שימוש באפליקציה זו. תמיד ודא את ימיך באתרים הרשמיים של הרשויות האירופיות לפני הנסיעה.",
     officialCalculatorLink: "המחשבון הרשמי של הנציבות האירופית",
     officialSourcesTitle: "מקורות רשמיים לגבי כללי שנגן:",
     officialSourceSchengenArea: "אזור שנגן (הנציבות האירופית)",
@@ -353,8 +353,8 @@ export const translations: Record<Lang, Dict> = {
     importConfirm: "הייבוא יחליף את כל הנסיעות הנוכחיות באלו שבקובץ. להמשיך?",
   },
   it: {
-    appTitle: "Schengen Days Unofficial",
-    appSubtitle: "Tieni sotto controllo i tuoi giorni nell'area Schengen",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "Lingua di sistema",
     entryCountry: "Paese di ingresso",
     exitCountry: "Paese di uscita",
@@ -468,8 +468,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Pianificato — aggiungi una data di uscita",
   },
   en: {
-    appTitle: "Schengen Days Unofficial",
-    appSubtitle: "Keep track of your days in the Schengen area",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "System language",
     entryCountry: "Entry country",
     exitCountry: "Exit country",
@@ -583,8 +583,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planned — add an exit date",
   },
   zh: {
-    appTitle: "申根天数计算器",
-    appSubtitle: "追踪你在申根区停留的天数",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "系统语言",
     entryCountry: "入境国家",
     exitCountry: "离境国家",
@@ -694,8 +694,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "已计划 — 请添加离境日期",
   },
   ar: {
-    appTitle: "حاسبة أيام شنغن",
-    appSubtitle: "تابع أيامك في منطقة شنغن",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "لغة النظام",
     entryCountry: "دولة الدخول",
     exitCountry: "دولة الخروج",
@@ -778,7 +778,7 @@ export const translations: Record<Lang, Dict> = {
     heroDaysLeftLabel: (n) =>
       n === 1 ? "يوم يمكنك البقاء فيه: اليوم" : "أيام يمكنك البقاء فيها، بما فيها اليوم",
     overLimit: (used, over) =>
-      `لديك ${used}/90 يومًا في الفترة: تجاوزت الحد بمقدار ${over} يومًا.`,
+      `لديك ${used}/90 يومًا في الفترة: تجاوزت الحد بمقدار ${over} ${over >= 3 && over <= 10 ? "أيام" : "يومًا"}.`,
     daysLeft: "الأيام المتبقية",
     enterTodayUntil: "إذا دخلت اليوم يمكنك البقاء حتى",
     leaveBy: "يجب أن تغادر بحلول",
@@ -801,16 +801,16 @@ export const translations: Record<Lang, Dict> = {
     errorFutureNeedsExit:
       "الرحلة المستقبلية تحتاج أيضًا إلى تاريخ مغادرة. اترك المغادرة فارغة فقط إذا كنت داخل منطقة شنغن بالفعل.",
     importDiscarded: (n) =>
-      `تم استيراد النسخة الاحتياطية مع استبعاد ${n} رحلة بسبب تواريخ غير صالحة. تم استيراد الرحلات الأخرى بشكل صحيح.`,
+      `تم استيراد النسخة الاحتياطية مع استبعاد ${n} ${n === 1 ? "رحلة" : "رحلات"} بسبب تواريخ غير صالحة. تم استيراد الرحلات الأخرى بشكل صحيح.`,
     detailsUsedPlannedWindow: (used, planned, from, to) =>
       `تم استخدام ${used}/90 يومًا في آخر 180 يومًا (الفترة ${from} – ${to})، و${planned} يومًا مخططًا لها بعد اليوم.`,
     detailsExpiring: (count, from, to) =>
-      `${count} يومًا من الأيام الماضية ستخرج من الفترة بين ${from} و${to}، مما يحرر مساحة أثناء وجودك بالداخل: لهذا يمكن أن تتجاوز الإقامة المتتالية الأيام المتاحة اليوم.`,
+      `${count} ${count >= 3 && count <= 10 ? "أيام" : "يومًا"} من الأيام الماضية ستخرج من الفترة بين ${from} و${to}، مما يحرر مساحة أثناء وجودك بالداخل: لهذا يمكن أن تتجاوز الإقامة المتتالية الأيام المتاحة اليوم.`,
     plannedNeedsExit: "مخطط لها — أضف تاريخ مغادرة",
   },
   es: {
-    appTitle: "Calculadora de días Schengen",
-    appSubtitle: "Controla tus días en el espacio Schengen",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "Idioma del sistema",
     entryCountry: "País de entrada",
     exitCountry: "País de salida",
@@ -924,8 +924,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planificado: añade una fecha de salida",
   },
   pt: {
-    appTitle: "Calculadora de Dias Schengen",
-    appSubtitle: "Acompanhe os seus dias no espaço Schengen",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "Idioma do sistema",
     entryCountry: "País de entrada",
     exitCountry: "País de saída",
@@ -1039,8 +1039,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planeado — adicione uma data de saída",
   },
   ru: {
-    appTitle: "Калькулятор дней Шенгена",
-    appSubtitle: "Следите за своими днями в шенгенской зоне",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "Язык системы",
     entryCountry: "Страна въезда",
     exitCountry: "Страна выезда",
@@ -1049,7 +1049,7 @@ export const translations: Record<Lang, Dict> = {
     notePlaceholder: "Добавить заметку (необязательно)",
     entryDate: "Дата въезда",
     ongoingHint: "оставьте пустым, если поездка продолжается",
-    ongoingLabel: "В процессе",
+    ongoingLabel: "Продолжается",
     countdownPrefix: "Осталось дней для этой поездки:",
     countdownUntil: "до",
     exitDate: "Дата выезда",
@@ -1153,8 +1153,8 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Запланировано — добавьте дату выезда",
   },
   hi: {
-    appTitle: "शेंगेन डेज़ कैलकुलेटर",
-    appSubtitle: "शेंगेन क्षेत्र में अपने दिनों पर नज़र रखें",
+    appTitle: "StampDays",
+    appSubtitle: "Schengen 90/180",
     systemLanguage: "सिस्टम भाषा",
     entryCountry: "प्रवेश देश",
     exitCountry: "निकास देश",
@@ -1238,8 +1238,8 @@ export const translations: Record<Lang, Dict> = {
       n === 1 ? "दिन जब आप रह सकते हैं: आज" : "दिन जब आप रह सकते हैं, आज सहित",
     overLimit: (used, over) => `आप विंडो में ${used}/90 दिन पर हैं: सीमा से ${over} दिन अधिक।`,
     daysLeft: "शेष दिन",
-    enterTodayUntil: "आज प्रवेश करने पर आप रह सकते हैं",
-    leaveBy: "आपको इस तारीख तक निकलना होगा",
+    enterTodayUntil: "आज प्रवेश करने पर रहने की अंतिम तिथि:",
+    leaveBy: "निकलने की अंतिम तिथि:",
     leaveByToday: "आपको आज ही निकलना होगा",
     canReenter: "आप फिर प्रवेश कर सकेंगे",
     tomorrow: "कल",
