@@ -56,10 +56,10 @@ select {
   flex-direction: column;
   /* Edge-to-edge (target API 36): il contenuto non finisce sotto
      barra di stato, gesture bar o ritagli dello schermo. */
-  padding-top: max(16px, env(safe-area-inset-top));
-  padding-bottom: max(32px, env(safe-area-inset-bottom));
-  padding-left: max(16px, env(safe-area-inset-left));
-  padding-right: max(16px, env(safe-area-inset-right));
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
 }
 
 /* ---------- Intestazione ---------- */
@@ -68,19 +68,19 @@ select {
   background: var(--petrol);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  margin-bottom: 16px;
-  padding: 14px 16px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
 }
 
 .app-header__top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .app-header__logo {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   border-radius: 12px;
   flex-shrink: 0;
 }
@@ -96,7 +96,8 @@ select {
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.45rem;
+  font-size: 1.22rem;
+  white-space: nowrap;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -105,22 +106,25 @@ select {
 
 .app-header p {
   margin: 2px 0 0;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
+  white-space: nowrap;
   color: var(--brand-yellow);
 }
 
 .language-switcher {
   font-size: 0.85rem;
   font-weight: 600;
-  min-height: 44px;
-  padding: 6px 12px;
+  min-height: 40px;
+  width: 86px;
+  padding: 6px 8px;
+  text-overflow: ellipsis;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  max-width: 42vw;
+  max-width: 86px;
 }
 
 .language-switcher option {
@@ -133,14 +137,14 @@ select {
 .app__main {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   min-width: 0;
 }
 
 .app__col {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -156,7 +160,7 @@ select {
   border: 1px solid var(--paper-line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px;
+  padding: 14px;
 }
 
 .simulate__title,
@@ -171,9 +175,9 @@ select {
 .trip-form__fields select,
 .simulate__form input {
   width: 100%;
-  min-height: 46px;
+  min-height: 42px;
   font-size: 16px; /* evita lo zoom automatico su mobile */
-  padding: 10px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--paper-line);
   border-radius: var(--radius-sm);
   background: var(--paper);
@@ -213,7 +217,7 @@ select {
   border: 1px solid var(--paper-line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 24px 18px 18px;
+  padding: 16px 14px 14px;
   text-align: center;
   position: relative;
   overflow: hidden;
@@ -243,7 +247,7 @@ select {
 .summary__status {
   display: inline-block;
   margin: 0;
-  padding: 7px 14px;
+  padding: 5px 12px;
   border-radius: 18px;
   line-height: 1.35;
   font-size: 0.9rem;
@@ -272,7 +276,7 @@ select {
 
 /* Numero grande: unico eroe della schermata, significato nell'etichetta */
 .summary__hero {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -281,7 +285,7 @@ select {
 
 .summary__hero-number {
   font-family: var(--mono);
-  font-size: clamp(4rem, 22vw, 5.5rem);
+  font-size: clamp(3.4rem, 18vw, 4.6rem);
   font-weight: 700;
   line-height: 1;
   color: var(--petrol);
@@ -312,7 +316,7 @@ select {
 .summary__divider {
   border: 0;
   border-top: 1px solid var(--paper-line);
-  margin: 18px 8px 14px;
+  margin: 12px 8px 10px;
 }
 
 .summary__date-label {
@@ -388,7 +392,7 @@ select {
 
 /* Disclosure discreta dei dettagli */
 .summary__why {
-  margin-top: 14px;
+  margin-top: 8px;
   border: 0;
   background: none;
   color: var(--ink-soft);
@@ -433,12 +437,12 @@ input:focus-visible {
 .summary__cta {
   display: block;
   width: 100%;
-  margin-top: 16px;
+  margin-top: 10px;
   border: 2px solid var(--petrol);
   border-radius: 16px;
   background: var(--card);
   color: var(--petrol);
-  padding: 15px 16px;
+  padding: 12px 16px;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -453,12 +457,12 @@ input:focus-visible {
 .trip-form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .trip-form__fields {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -466,7 +470,7 @@ input:focus-visible {
   flex: 1 1 200px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -566,12 +570,12 @@ input:focus-visible {
 
 .trip-form button {
   flex: 1;
-  min-height: 48px;
+  min-height: 44px;
   background: var(--card);
   color: var(--petrol);
   border: 2px solid var(--petrol);
   border-radius: 16px;
-  padding: 12px 20px;
+  padding: 10px 20px;
   font-weight: 600;
   font-size: 1rem;
   cursor: pointer;
