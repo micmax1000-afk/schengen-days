@@ -1,4 +1,4 @@
-# Schengen Days Unofficial
+# StampDays
 
 App gratuita, senza server, per calcolare i giorni trascorsi nell'area
 Schengen secondo la regola dei 90 giorni su 180. Tutti i dati restano
@@ -72,7 +72,7 @@ src/
   style.css
 ```
 
-## Versione attuale: 2.3.4
+## Versione attuale: 2.3.5
 
 - **Riepilogo essenziale**: numero grande con etichetta secondo lo stato
   (fuori, dentro, ultimo giorno, attesa, oltre il limite), data chiave in

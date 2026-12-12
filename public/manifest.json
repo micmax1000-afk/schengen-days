@@ -1,12 +1,12 @@
 {
-  "name": "Schengen Days Unofficial",
-  "short_name": "Schengen Days",
+  "name": "StampDays",
+  "short_name": "StampDays",
   "description": "Calcola i tuoi giorni nell'area Schengen secondo la regola 90/180",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#faf9f6",
-  "theme_color": "#14213d",
+  "background_color": "#eef2f8",
+  "theme_color": "#00339c",
   "orientation": "portrait",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

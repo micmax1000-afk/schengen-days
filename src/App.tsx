@@ -6,6 +6,7 @@ import Summary from "./components/Summary";
 import CalendarView from "./components/CalendarView";
 import SimulateEntry from "./components/SimulateEntry";
 import BackupControls from "./components/BackupControls";
+import PrintReport from "./components/PrintReport";
 import { useLocalTrips } from "./utils/useLocalTrips";
 import { getComplianceStatus, simulateStay, isValidTrip, todayISO, tripContaining, Trip } from "./utils/calculator";
 import { useLanguage } from "./i18n/LanguageContext";
@@ -184,6 +185,7 @@ export default function App() {
         </p>
         <p className="app__version">v{APP_VERSION}</p>
       </footer>
+      <PrintReport trips={trips} status={status} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
-# Google Play store listing — Schengen Days Unofficial
+# Google Play store listing — StampDays
 
 ## Title (max 30 characters)
-Schengen Days Unofficial
+StampDays
 
 ## Short description (max 80 characters)
 Unofficial 90/180-day Schengen calculator: trips, calendar, plans
@@ -12,7 +12,7 @@ Keep track of your days in the Schengen area with a simple, free app — no acco
 
 INDEPENDENT AND UNOFFICIAL: this app is not affiliated with, endorsed by, or connected to the European Union, the European Commission, or any government.
 
-Schengen Days Unofficial is an independent app that automatically applies the 90-days-in-180 rule (the same one used by border authorities for short stays), so you always know how many days you've used and how many you have left.
+StampDays is an independent app that automatically applies the 90-days-in-180 rule (the same one used by border authorities for short stays), so you always know how many days you've used and how many you have left.
 
 WHAT YOU CAN DO
 • Log every trip with entry date, exit date, country, and a personal note
@@ -47,9 +47,9 @@ This app is provided for informational purposes only, "as is", with no guarantee
 - **Privacy policy URL**: https://micmax1000-afk.github.io/schengen-days/privacy.html
 - **Website**: https://micmax1000-afk.github.io/schengen-days/
 - **Content rating**: suitable for everyone (no sensitive content)
-- **Icon**: store/icon-512-play.png (512×512, no transparency). Plane taking off
-  and "90/180" on blue: no EU flag, no circle of stars (the previous icon was
-  rejected under the impersonation policy)
+- **Icon**: store/icon-512-play.png (512×512, no transparency). Yellow passport
+  with blue globe and white "90" stamp badge on blue (#00339C), matching the
+  published StampDays icon. No EU flag, no circle of stars.
 - **Feature graphic**: store/feature-graphic-1024x500.png (1024×500)
 - **Screenshots**: still needed — 2-3 real phone screenshots of the app
   in use (e.g. main screen, calendar, form with flag preview), plus
