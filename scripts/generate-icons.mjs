@@ -1,55 +1,94 @@
-// Genera tutte le icone PNG da assets/icon.svg (sorgente vettoriale).
-// Eseguito a ogni build: cosi' l'AAB e il sito hanno sempre l'icona
-// StampDays anche se i PNG nel repo non vengono aggiornati a mano.
+// Genera tutte le icone PNG dall'icona originale StampDays.
+// Master: assets/stampdays-icon.png.b64 (PNG 512x512 in base64, cosi'
+// viaggia nel repo come testo). Eseguito a ogni build.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { Resvg } from "@resvg/resvg-js";
+import sharp from "sharp";
 
-const BLUE = "#00339c";
-const source = readFileSync("assets/icon.svg", "utf8");
-const inner = source.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+const BLUE = { r: 0, g: 51, b: 153, alpha: 1 };
+const master = Buffer.from(
+  readFileSync("assets/stampdays-icon.png.b64", "utf8").replace(/\s/g, ""),
+  "base64"
+);
 
-function render(svg, size) {
-  const r = new Resvg(svg, {
-    fitTo: { mode: "width", value: size },
-    font: { loadSystemFonts: true, defaultFontFamily: "DejaVu Sans" },
-  });
-  return r.render().asPng();
-}
 function write(path, buf) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, buf);
 }
-const full = (size) => render(source, size);
-// Icona con contenuto scalato e centrato su fondo dato (safe zone).
-function padded(size, scale, bg) {
-  const off = (512 * (1 - scale)) / 2;
-  const bgRect = bg ? `<rect width="512" height="512" fill="${bg}"/>` : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">${bgRect}<g transform="translate(${off} ${off}) scale(${scale})">${inner}</g></svg>`;
-  return render(svg, size);
-}
-// Icona tonda: maschera circolare sull'icona piena.
-function round(size) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><clipPath id="c"><circle cx="256" cy="256" r="256"/></clipPath></defs><g clip-path="url(#c)">${inner}</g></svg>`;
-  return render(svg, size);
-}
-const solid = (size) =>
-  render(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="${BLUE}"/></svg>`, size);
+const full = (size) => sharp(master).resize(size, size).png().toBuffer();
 
-// Web + store
-write("public/icon-192.png", full(192));
-write("public/icon-512.png", full(512));
-write("public/icon-maskable-512.png", padded(512, 0.82, BLUE));
-write("store/icon-512.png", full(512));
-write("store/icon-512-play.png", full(512));
+async function padded(size, scale, background) {
+  const inner = Math.round(size * scale);
+  const pad = Math.round((size - inner) / 2);
+  const img = await sharp(master).resize(inner, inner).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background },
+  })
+    .composite([{ input: img, left: pad, top: pad }])
+    .png()
+    .toBuffer();
+}
+
+async function round(size) {
+  const mask = Buffer.from(
+    `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="#fff"/></svg>`
+  );
+  return sharp(master)
+    .resize(size, size)
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+}
+
+// Foreground adaptive: fondo blu reso trasparente (chiave cromatica),
+// contenuto scalato nella safe zone. Il blu interno di globo e badge
+// diventa trasparente e lascia vedere il fondo adaptive, stesso blu.
+async function foreground(size) {
+  const { data, info } = await sharp(master)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < data.length; i += 4) {
+    const dr = data[i] - BLUE.r, dg = data[i + 1] - BLUE.g, db = data[i + 2] - BLUE.b;
+    if (dr * dr + dg * dg + db * db < 40 * 40) data[i + 3] = 0;
+  }
+  const cut = await sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+  const inner = Math.round(size * 0.72);
+  const pad = Math.round((size - inner) / 2);
+  const img = await sharp(cut).resize(inner, inner).png().toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
+    .composite([{ input: img, left: pad, top: pad }])
+    .png()
+    .toBuffer();
+}
+
+const solid = (size) =>
+  sharp({ create: { width: size, height: size, channels: 4, background: BLUE } })
+    .png()
+    .toBuffer();
+
+// Web + store + master Capacitor
+write("public/icon-192.png", await full(192));
+write("public/icon-512.png", await full(512));
+write("public/icon-maskable-512.png", await padded(512, 0.82, BLUE));
+write("store/icon-512.png", await full(512));
+write("store/icon-512-play.png", await full(512));
+write("assets/icon.png", await full(1024));
+write("assets/splash.png", await padded(2732, 0.34, BLUE));
 
 // Android: densita' launcher (48dp) e adaptive (108dp)
 const densities = { ldpi: 0.75, mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [name, f] of Object.entries(densities)) {
   const dir = `android/app/src/main/res/mipmap-${name}`;
-  write(`${dir}/ic_launcher.png`, full(Math.round(48 * f)));
-  write(`${dir}/ic_launcher_round.png`, round(Math.round(48 * f)));
-  write(`${dir}/ic_launcher_foreground.png`, padded(Math.round(108 * f), 0.52, null));
-  write(`${dir}/ic_launcher_background.png`, solid(Math.round(108 * f)));
+  write(`${dir}/ic_launcher.png`, await full(Math.round(48 * f)));
+  write(`${dir}/ic_launcher_round.png`, await round(Math.round(48 * f)));
+  write(`${dir}/ic_launcher_foreground.png`, await foreground(Math.round(108 * f)));
+  write(`${dir}/ic_launcher_background.png`, await solid(Math.round(108 * f)));
 }
-console.log("Icone generate da assets/icon.svg");
+console.log("Icone generate dall'icona originale StampDays");

@@ -9,12 +9,13 @@ export default function LanguageSwitcher() {
       className="language-switcher"
       value={selection}
       onChange={(e) => setLang(e.target.value as typeof selection)}
-      aria-label="Language"
+      aria-label={t.systemLanguage}
+      title={t.systemLanguage}
     >
-      <option value="system">🌐 {t.systemLanguage}</option>
+      <option value="system">🌐 Auto</option>
       {LANGUAGES.map((l) => (
         <option key={l.code} value={l.code}>
-          {l.label}
+          {l.code.toUpperCase()} · {l.label}
         </option>
       ))}
     </select>

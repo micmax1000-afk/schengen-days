@@ -1,7 +1,7 @@
 {
   "name": "schengen-days",
   "private": true,
-  "version": "2.3.5",
+  "version": "2.3.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,12 +19,12 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^8.5.2",
-    "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.4",
     "@vitejs/plugin-react-swc": "^3.7.2",
     "gh-pages": "^6.1.1",
+    "sharp": "^0.35.6",
     "typescript": "^5.5.3",
     "vite": "^6.3.5",
     "vitest": "^3.2.7"
