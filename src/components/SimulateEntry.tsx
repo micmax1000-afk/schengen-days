@@ -38,7 +38,7 @@ export default function SimulateEntry({ trips, entryDate, exitDate, onChange, on
   else if (stay?.maxExit) message = t.simulateOk(formatDate(entryDate), formatDate(stay.maxExit), stay.daysAllowed);
 
   return (
-    <section className="simulate">
+    <section className="simulate" id="simulate-entry">
       <h2 className="simulate__title">{t.simulateTitle}</h2>
       <p className="simulate__hint">{t.simulateHint}</p>
       <div className="simulate__form">

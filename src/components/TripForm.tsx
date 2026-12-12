@@ -1,5 +1,5 @@
 import { useState, useEffect, FormEvent } from "react";
-import { isValidTrip, Trip, findFutureConflicts } from "../utils/calculator";
+import { isValidTrip, Trip, findTripViolation, isFutureEntryWithoutExit } from "../utils/calculator";
 import { useLanguage } from "../i18n/LanguageContext";
 import { schengenCountries, flagImageUrl } from "../data/schengenCountries";
 
@@ -24,20 +24,57 @@ function formatPreviewDate(iso: string): string {
   return `${d}/${m}/${y.slice(2)}`;
 }
 
+const DRAFT_KEY = "trip-form-draft";
+
+interface TripDraft {
+  entry: string;
+  exit: string;
+  entryCountry: string;
+  exitCountry: string;
+  note: string;
+}
+
+function loadDraft(): Partial<TripDraft> {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as Partial<TripDraft>) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancelEdit }: Props) {
   const { t, lang } = useLanguage();
   const countries = schengenCountries(lang);
-  const [entry, setEntry] = useState("");
-  const [exit, setExit] = useState("");
-  const [entryCountry, setEntryCountry] = useState("");
-  const [exitCountry, setExitCountry] = useState("");
-  const [note, setNote] = useState("");
+  // Bozza persistita in sessionStorage: sopravvive a un eventuale reload
+  // della WebView a fold/unfold, rotazione o resize multi-window.
+  const [draft] = useState(loadDraft);
+  const [entry, setEntry] = useState(draft.entry ?? "");
+  const [exit, setExit] = useState(draft.exit ?? "");
+  const [entryCountry, setEntryCountry] = useState(draft.entryCountry ?? "");
+  const [exitCountry, setExitCountry] = useState(draft.exitCountry ?? "");
+  const [note, setNote] = useState(draft.note ?? "");
   const [error, setError] = useState<string | null>(null);
 
-  const conflicts =
-    entry && exit && isValidTrip(entry, exit)
-      ? findFutureConflicts(trips, { id: editingTrip?.id ?? "__new__", entry, exit })
-      : [];
+  const futureWithoutExit = isFutureEntryWithoutExit(entry, exit || undefined);
+  // Avviso (non blocco) se il viaggio farebbe superare i 90/180, tenendo
+  // conto anche dei viaggi precedenti e di quelli pianificati più avanti.
+  const violation =
+    entry && !futureWithoutExit && isValidTrip(entry, exit || undefined)
+      ? findTripViolation(trips, { id: editingTrip?.id ?? "__new__", entry, exit: exit || undefined })
+      : null;
+
+  useEffect(() => {
+    if (editingTrip) return;
+    try {
+      sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ entry, exit, entryCountry, exitCountry, note })
+      );
+    } catch {
+      // storage non disponibile: la bozza resta in memoria
+    }
+  }, [entry, exit, entryCountry, exitCountry, note, editingTrip]);
 
   useEffect(() => {
     if (editingTrip) {
@@ -50,10 +87,26 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
     }
   }, [editingTrip]);
 
+  // Dopo modifica/annullamento si torna alla bozza del nuovo viaggio,
+  // se ce n'era una salvata prima di iniziare la modifica.
+  const restoreDraft = () => {
+    const saved = loadDraft();
+    setEntry(saved.entry ?? "");
+    setExit(saved.exit ?? "");
+    setEntryCountry(saved.entryCountry ?? "");
+    setExitCountry(saved.exitCountry ?? "");
+    setNote(saved.note ?? "");
+    setError(null);
+  };
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!entry) {
       setError(t.errorBothDates);
+      return;
+    }
+    if (isFutureEntryWithoutExit(entry, exit || undefined)) {
+      setError(t.errorFutureNeedsExit);
       return;
     }
     if (!isValidTrip(entry, exit || undefined)) {
@@ -66,24 +119,25 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
     const noteValue = note.trim() || undefined;
     if (editingTrip && onUpdate) {
       onUpdate(editingTrip.id, entry, exitValue, entryC, exitC, noteValue);
+      restoreDraft();
     } else {
       onAdd(entry, exitValue, entryC, exitC, noteValue);
+      setEntry("");
+      setExit("");
+      setEntryCountry("");
+      setExitCountry("");
+      setNote("");
+      setError(null);
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // ignorato
+      }
     }
-    setEntry("");
-    setExit("");
-    setEntryCountry("");
-    setExitCountry("");
-    setNote("");
-    setError(null);
   };
 
   const handleCancel = () => {
-    setEntry("");
-    setExit("");
-    setEntryCountry("");
-    setExitCountry("");
-    setNote("");
-    setError(null);
+    restoreDraft();
     onCancelEdit?.();
   };
 
@@ -172,18 +226,19 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
           </span>
         </div>
       )}
-      {conflicts.length > 0 && (
-        <div className="trip-form__conflict">
-          {conflicts.map(({ trip, used }) => (
-            <p key={trip.id}>
-              {t.futureConflictWarning(formatPreviewDate(trip.entry), formatPreviewDate(trip.exit!), used)}
-            </p>
-          ))}
+      {violation && (
+        <div className="trip-form__conflict" role="alert">
+          <p>⚠️ {t.tripOverLimitWarning(formatPreviewDate(violation.date), violation.used)}</p>
         </div>
+      )}
+      {futureWithoutExit && (
+        <p className="trip-form__error" role="alert">
+          {t.errorFutureNeedsExit}
+        </p>
       )}
       {error && <p className="trip-form__error">{error}</p>}
       <div className="trip-form__actions">
-        <button type="submit">{editingTrip ? t.saveChanges : t.add}</button>
+        <button type="submit">{violation ? t.saveAnyway : editingTrip ? t.saveChanges : t.add}</button>
         {editingTrip && (
           <button type="button" className="trip-form__cancel" onClick={handleCancel}>
             {t.cancel}

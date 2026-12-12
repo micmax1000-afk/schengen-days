@@ -1,115 +1,222 @@
-import { ComplianceStatus, Trip, nextAvailableEntry, plannedDaysAfter, todayISO as getTodayISO, currentTripProjection, simulateStay } from "../utils/calculator";
+import { useState } from "react";
+import {
+  ComplianceStatus,
+  Trip,
+  addDaysISO,
+  currentTripProjection,
+  expiringWindowDays,
+  firstOverLimitDay,
+  getSummaryState,
+  windowStartISO,
+} from "../utils/calculator";
 import { useLanguage } from "../i18n/LanguageContext";
+import { Lang } from "../i18n/translations";
 
 interface Props {
   status: ComplianceStatus;
   trips: Trip[];
+  onEnterToday: () => void;
+  onExitToday: () => void;
 }
 
-function formatDate(iso: string): string {
+/** Data breve gg/mm/aa, solo per i dettagli. */
+function formatShort(iso: string): string {
   const [y, m, d] = iso.split("-");
   return `${d}/${m}/${y.slice(2)}`;
 }
 
-const RADIUS = 54;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const RU_MONTHS_GENITIVE = [
+  "января", "февраля", "марта", "апреля", "мая", "июня",
+  "июля", "августа", "сентября", "октября", "ноября", "декабря",
+];
 
-export default function Summary({ status, trips }: Props) {
-  const { t } = useLanguage();
+/** Data principale con il mese per esteso, nel formato della lingua. */
+function formatLong(iso: string, lang: Lang, months: string[]): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const month = months[m - 1];
+  switch (lang) {
+    case "en":
+      return `${month} ${d}, ${y}`;
+    case "zh":
+      return `${y}年${m}月${d}日`;
+    case "ru":
+      return `${d} ${RU_MONTHS_GENITIVE[m - 1]} ${y}`;
+    case "es":
+    case "pt":
+      return `${d} de ${month.toLowerCase()} de ${y}`;
+    case "he":
+      return `${d} ב${month} ${y}`;
+    default:
+      return `${d} ${month.toLowerCase()} ${y}`;
+  }
+}
 
-  const LABELS: Record<ComplianceStatus["level"], { icon: string; text: string }> = {
-    ok: { icon: "🟢", text: t.statusOk },
-    warning: { icon: "🟡", text: t.statusWarning },
-    full: { icon: "🟠", text: t.statusFull },
-    over: { icon: "🔴", text: t.statusOver },
+export default function Summary({ status, trips, onEnterToday, onExitToday }: Props) {
+  const { t, lang } = useLanguage();
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const state = getSummaryState(trips);
+  const { kind } = state;
+  const long = (iso: string) => formatLong(iso, lang, t.months);
+
+  const statusText =
+    kind === "over"
+      ? t.statusOver
+      : status.level === "warning"
+        ? t.statusWarning
+        : status.level === "full" || kind === "waiting" || kind === "lastDay"
+          ? t.statusFullShort
+          : t.statusOk;
+  const statusIcon =
+    kind === "over" ? "🔴" : kind === "waiting" || kind === "lastDay" || status.level === "full" ? "🟠" : status.level === "warning" ? "🟡" : "🟢";
+
+  let heroLabel: string;
+  let dateLabel: string | null = null;
+  let bigDate: string;
+  let dateSub: string | null = null;
+  let ctaText: string;
+  let ctaAction: () => void;
+
+  const scrollToSimulate = () => {
+    document.getElementById("simulate-entry")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const { icon, text } = LABELS[status.level];
-  const remainingClamped = Math.max(0, Math.min(90, status.remaining));
-  // Senza giorni rimasti il cerchio si mostra pieno nel colore dello stato
-  // (arancione = limite raggiunto, rosso = superato), invece che vuoto.
-  const fraction = remainingClamped === 0 ? 1 : remainingClamped / 90;
-  const dashOffset = CIRCUMFERENCE * (1 - fraction);
+  switch (kind) {
+    case "inside":
+      heroLabel = t.heroDaysLeftLabel(state.heroNumber);
+      dateLabel = t.leaveBy;
+      bigDate = long(state.maxExit ?? state.today);
+      dateSub = state.currentStayDay ? t.dayInSchengen(state.currentStayDay) : null;
+      ctaText = t.exitedToday;
+      ctaAction = onExitToday;
+      break;
+    case "lastDay":
+      heroLabel = t.heroDaysLeftLabel(1);
+      bigDate = t.leaveByToday;
+      dateSub = state.currentStayDay ? t.dayInSchengen(state.currentStayDay) : null;
+      ctaText = t.exitedToday;
+      ctaAction = onExitToday;
+      break;
+    case "waiting": {
+      heroLabel = t.daysAvailableToday;
+      dateLabel = t.canReenter;
+      const isTomorrow = state.nextEntry === addDaysISO(state.today, 1);
+      bigDate = isTomorrow ? `${t.tomorrow}, ${long(state.nextEntry)}` : long(state.nextEntry);
+      dateSub =
+        state.maxExit && state.daysAllowed > 0
+          ? t.andStayUntil(long(state.maxExit), state.daysAllowed)
+          : null;
+      ctaText = t.simulateTitle;
+      ctaAction = scrollToSimulate;
+      break;
+    }
+    case "over":
+      heroLabel = t.daysAvailableToday;
+      if (state.inside) {
+        bigDate = t.leaveByToday;
+        ctaText = t.exitedToday;
+        ctaAction = onExitToday;
+      } else {
+        dateLabel = t.canReenter;
+        const isTomorrow = state.nextEntry === addDaysISO(state.today, 1);
+        bigDate = isTomorrow ? `${t.tomorrow}, ${long(state.nextEntry)}` : long(state.nextEntry);
+        dateSub =
+          state.maxExit && state.daysAllowed > 0
+            ? t.andStayUntil(long(state.maxExit), state.daysAllowed)
+            : null;
+        ctaText = t.simulateTitle;
+        ctaAction = scrollToSimulate;
+      }
+      break;
+    default: // outside
+      heroLabel = t.daysAvailableToday;
+      dateLabel = t.enterTodayUntil;
+      bigDate = state.maxExit ? long(state.maxExit) : long(state.today);
+      dateSub = state.daysAllowed > 0 ? t.consecutiveDays(state.daysAllowed) : null;
+      ctaText = t.enteredToday;
+      ctaAction = onEnterToday;
+  }
 
-  const todayISO = getTodayISO();
-  const nextEntry = nextAvailableEntry(trips);
-  const isAvailableToday = nextEntry === todayISO;
+  // Avviso sui pianificati che sforano in futuro: sempre visibile, mai nei dettagli.
+  const plannedViolation =
+    kind !== "over" ? firstOverLimitDay(trips, addDaysISO(state.today, 1)) : null;
   const projection = currentTripProjection(trips);
-  // Fin quando si potrebbe restare entrando alla prossima data disponibile
-  // (oggi o più avanti), mostrato sempre accanto alla data di ingresso.
-  const nextStay = simulateStay(trips, nextEntry);
+  const expiring =
+    state.maxExit && state.maxExit > state.today
+      ? expiringWindowDays(trips, state.today, state.maxExit)
+      : null;
 
   return (
-    <section className={`summary summary--${status.level}`}>
-      <div className="summary__ring-wrap">
-        <svg viewBox="0 0 130 130" className="summary__ring" aria-hidden="true">
-          <circle cx="65" cy="65" r={RADIUS} className="summary__ring-bg" />
-          <circle
-            cx="65"
-            cy="65"
-            r={RADIUS}
-            className={`summary__ring-fg summary__ring-fg--${status.level}`}
-            style={{ strokeDasharray: CIRCUMFERENCE, strokeDashoffset: dashOffset }}
-            transform="rotate(-90 65 65)"
-          />
-        </svg>
-        <div className="summary__ring-text">
-          <span className="summary__ring-number">{Math.max(0, status.remaining)}</span>
-          <span className="summary__ring-label">{t.daysRemaining}</span>
-        </div>
-      </div>
-
-      <div className="summary__row">
-        <div className="summary__stat">
-          <p className="summary__label">{t.totalLast180}</p>
-          <p className="summary__value">
-            {status.used}<span className="summary__unit"> / 90</span>
-          </p>
-        </div>
-        <div className="summary__stat">
-          <p className="summary__label">{t.plannedDays}</p>
-          <p className="summary__value">
-            {plannedDaysAfter(trips)}<span className="summary__unit"> {t.daysUnit}</span>
-          </p>
-        </div>
-      </div>
-
+    <section className={`summary summary--${status.level}`} aria-label={`${state.heroNumber} ${heroLabel}`}>
       <p className={`summary__status summary__status--${status.level}`}>
-        {icon} {text}
+        <span aria-hidden="true">{statusIcon}</span> {statusText}
       </p>
 
-      <div className="summary__next">
-        <div className="summary__next-row">
-          <div className="summary__next-cell">
-            <p className="summary__label">{t.nextEntryLabel}</p>
-            <p className={`summary__next-date${isAvailableToday ? " summary__next-date--today" : ""}`}>
-              {isAvailableToday ? t.todayLabel : formatDate(nextEntry)}
-            </p>
-            {isAvailableToday && <p className="summary__next-sub">{formatDate(nextEntry)}</p>}
-          </div>
-          {!nextStay.alreadyOverAtEntry && nextStay.maxExit && (
-            <div className="summary__next-cell">
-              <p className="summary__label">{t.stayUntilLabel}</p>
-              <p className="summary__next-date">{formatDate(nextStay.maxExit)}</p>
-              <p className="summary__next-sub">
-                {nextStay.daysAllowed} {t.daysUnit}
-              </p>
-            </div>
-          )}
-        </div>
-        {nextStay.limitingTrip && (
-          <p className="summary__planned-note">
-            <span aria-hidden="true">📅</span>
-            {t.limitedByPlanned(formatDate(nextStay.limitingTrip.entry), formatDate(nextStay.limitingTrip.exit!))}
-          </p>
-        )}
-      </div>
+      <h2 className="summary__hero">
+        <span className="summary__hero-number">{state.heroNumber}</span>
+        <span className="summary__hero-label">{heroLabel}</span>
+      </h2>
 
-      {projection && (
-        <p className="summary__projection">
-          {t.currentTripProjection(formatDate(projection.exitISO), projection.used, Math.max(0, projection.remaining))}
+      {kind === "over" && (
+        <p className="summary__alert" role="alert">
+          ⚠️ {t.overLimit(state.used, state.overBy)}
         </p>
       )}
+
+      <hr className="summary__divider" />
+      {dateLabel && <p className="summary__date-label">{dateLabel}</p>}
+      <p className={`summary__big-date${kind === "lastDay" || (kind === "over" && state.inside) ? " summary__big-date--alert" : ""}`}>
+        {bigDate}
+      </p>
+      {dateSub && <p className="summary__date-sub">{dateSub}</p>}
+      {state.limitingTrip?.exit && (
+        <p className="summary__planned-note">
+          <span aria-hidden="true">📅</span>
+          {t.limitedByPlanned(formatShort(state.limitingTrip.entry), formatShort(state.limitingTrip.exit))}
+        </p>
+      )}
+
+      {plannedViolation && (
+        <p className="summary__alert" role="alert">
+          ⚠️ {t.plannedOverLimitWarning(long(plannedViolation.date), plannedViolation.used)}
+        </p>
+      )}
+
+      <button
+        type="button"
+        className="summary__why"
+        aria-expanded={detailsOpen}
+        onClick={() => setDetailsOpen((open) => !open)}
+      >
+        {detailsOpen ? t.hideDetails : t.whyDetails}
+      </button>
+      {detailsOpen && (
+        <div className="summary__details">
+          <p>
+            {t.detailsUsedPlannedWindow(
+              state.used,
+              state.planned,
+              formatShort(windowStartISO(state.today)),
+              formatShort(state.today)
+            )}
+          </p>
+          {expiring && (
+            <p>{t.detailsExpiring(expiring.count, formatShort(expiring.from), formatShort(expiring.to))}</p>
+          )}
+          {projection && (
+            <p>
+              {t.currentTripProjection(
+                formatShort(projection.exitISO),
+                projection.used,
+                Math.max(0, projection.remaining)
+              )}
+            </p>
+          )}
+        </div>
+      )}
+
+      <button type="button" className="summary__cta" onClick={ctaAction}>
+        {ctaText}
+      </button>
     </section>
   );
 }

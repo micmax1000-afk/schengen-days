@@ -19,16 +19,11 @@ function load(): Trip[] {
     if (profilesRaw) {
       const parsed = JSON.parse(profilesRaw) as { profiles?: { trips: Trip[] }[] };
       if (parsed && Array.isArray(parsed.profiles)) {
-        const merged: Trip[] = [];
-        const seenIds = new Set<string>();
+        const merged: unknown[] = [];
         for (const profile of parsed.profiles) {
-          for (const trip of profile.trips ?? []) {
-            const id = seenIds.has(trip.id) ? uid() : trip.id;
-            seenIds.add(id);
-            merged.push({ ...trip, id });
-          }
+          if (Array.isArray(profile.trips)) merged.push(...profile.trips);
         }
-        return merged;
+        return normalizeTrips(merged).trips;
       }
     }
   } catch {
@@ -37,7 +32,9 @@ function load(): Trip[] {
 
   try {
     const raw = localStorage.getItem(TRIPS_KEY);
-    return raw ? (JSON.parse(raw) as Trip[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? normalizeTrips(parsed).trips : [];
   } catch {
     return [];
   }
@@ -90,7 +87,7 @@ export function useLocalTrips() {
 
   /** Valida e importa un backup. Supporta anche i vecchi formati
    *  (con profili multipli, o con un solo campo "country"). */
-  const importTrips = (json: string): boolean => {
+  const importTrips = (json: string): ImportResult => {
     try {
       const parsed = JSON.parse(json);
 
@@ -100,33 +97,51 @@ export function useLocalTrips() {
         for (const profile of parsed.profiles) {
           if (Array.isArray(profile.trips)) merged.push(...profile.trips);
         }
-        const normalized = normalizeTrips(merged);
-        if (normalized.length === 0 && merged.length > 0) return false;
+        const { trips: normalized, discarded } = normalizeTrips(merged);
+        if (normalized.length === 0 && merged.length > 0) return { ok: false, discarded };
         setTrips(normalized);
-        return true;
+        return { ok: true, discarded };
       }
 
       const incoming: unknown = Array.isArray(parsed) ? parsed : parsed?.trips;
-      if (!Array.isArray(incoming)) return false;
-      const normalized = normalizeTrips(incoming);
+      if (!Array.isArray(incoming)) return { ok: false, discarded: 0 };
+      const { trips: normalized, discarded } = normalizeTrips(incoming);
+      // Se il file conteneva viaggi ma nessuno è valido, non azzerare i dati.
+      if (normalized.length === 0 && incoming.length > 0) return { ok: false, discarded };
       setTrips(normalized);
-      return true;
+      return { ok: true, discarded };
     } catch {
-      return false;
+      return { ok: false, discarded: 0 };
     }
   };
 
   return { trips, addTrip, removeTrip, updateTrip, exportTrips, importTrips };
 }
 
-function normalizeTrips(incoming: unknown[]): Trip[] {
-  return incoming
+export interface ImportResult {
+  ok: boolean;
+  /** Viaggi scartati perché con date non valide o formato non riconosciuto. */
+  discarded: number;
+}
+
+/** Normalizza i viaggi importati/salvati: date ISO reali obbligatorie,
+ *  id duplicati rigenerati. Restituisce anche quanti sono stati scartati. */
+function normalizeTrips(incoming: unknown[]): { trips: Trip[]; discarded: number } {
+  const seenIds = new Set<string>();
+  const trips = incoming
     .filter(
       (t): t is Record<string, unknown> =>
         Boolean(t) && typeof t === "object" && typeof (t as Record<string, unknown>).entry === "string"
     )
     .map((t) => ({
-      id: typeof t.id === "string" ? t.id : uid(),
+      id:
+        typeof t.id === "string" && t.id && !seenIds.has(t.id)
+          ? (seenIds.add(t.id), t.id)
+          : (() => {
+              const id = uid();
+              seenIds.add(id);
+              return id;
+            })(),
       entry: t.entry as string,
       exit: typeof t.exit === "string" && t.exit ? t.exit : undefined,
       entryCountry:
@@ -139,4 +154,5 @@ function normalizeTrips(incoming: unknown[]): Trip[] {
       note: typeof t.note === "string" ? t.note : undefined,
     }))
     .filter((t) => isValidTrip(t.entry, t.exit));
+  return { trips, discarded: incoming.length - trips.length };
 }

@@ -39,9 +39,12 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
         {sorted.map((trip) => {
           const ongoing = isOngoing(trip);
           const planned = trip.entry > todayISO();
+          // Vecchio viaggio futuro senza uscita: non è "in corso", niente
+          // durata negativa né conto alla rovescia.
+          const futureWithoutExit = planned && ongoing;
           const countdownLevel = remainingDays <= 3 ? "over" : remainingDays <= 20 ? "warning" : "ok";
           let deadlineISO: string | null = null;
-          if (ongoing) {
+          if (ongoing && !futureWithoutExit) {
             const others = trips.filter((t2) => t2.id !== trip.id);
             const sim = simulateStay(others, trip.entry);
             if (!sim.alreadyOverAtEntry) deadlineISO = sim.maxExit;
@@ -56,7 +59,7 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
               <div className="trip-list__row">
                 <span className="trip-list__main">
                   <span className="trip-list__dates">
-                    {formatDate(trip.entry)} → {ongoing ? t.ongoingLabel : formatDate(trip.exit!)}
+                    {formatDate(trip.entry)} → {futureWithoutExit ? t.plannedLabel : ongoing ? t.ongoingLabel : formatDate(trip.exit!)}
                   </span>
                   <span className="trip-list__meta">
                     {(trip.entryCountry || trip.exitCountry) && (
@@ -72,9 +75,13 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
                         )}
                       </span>
                     )}
-                    <span className={`trip-list__days${ongoing ? " trip-list__days--ongoing" : ""}`}>
-                      {tripDuration(trip)} {t.daysUnit}
-                    </span>
+                    {futureWithoutExit ? (
+                      <span className="trip-list__days">{t.plannedNeedsExit}</span>
+                    ) : (
+                      <span className={`trip-list__days${ongoing ? " trip-list__days--ongoing" : ""}`}>
+                        {tripDuration(trip)} {t.daysUnit}
+                      </span>
+                    )}
                     {planned && <span className="trip-list__badge">{t.plannedLabel}</span>}
                   </span>
                 </span>
@@ -89,7 +96,7 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
                   ✕
                 </button>
               </div>
-              {ongoing && (
+              {ongoing && !futureWithoutExit && (
                 <p className={`trip-list__countdown trip-list__countdown--${countdownLevel}`}>
                   {t.countdownPrefix} {Math.max(0, remainingDays)} {t.daysUnit}
                   {deadlineISO && ` (${t.countdownUntil} ${formatDate(deadlineISO)})`}

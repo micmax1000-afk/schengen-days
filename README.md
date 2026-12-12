@@ -72,8 +72,15 @@ src/
   style.css
 ```
 
-## Versione attuale: 2.2
+## Versione attuale: 2.2.0
 
+- **Riepilogo essenziale**: numero grande con etichetta secondo lo stato
+  (fuori, dentro, ultimo giorno, attesa, oltre il limite), data chiave in
+  evidenza, dettagli dietro "Perché? Mostra dettagli", pulsante principale
+  coerente con lo stato (ingresso/uscita di oggi, simulazione)
+- **Avvisi di sforamento** anche con viaggi precedenti o pianificati,
+  blocco dell'ingresso futuro senza data di uscita, validazione stretta
+  delle date in import backup (con conteggio dei viaggi scartati)
 - Calendario grafico mensile, modifica/eliminazione viaggio
 - Simulazione di un futuro ingresso
 - **Viaggio in corso**: lascia vuota la data di uscita per un viaggio

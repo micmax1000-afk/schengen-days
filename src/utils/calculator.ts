@@ -49,12 +49,40 @@ export function tripDuration(trip: Trip): number {
   return Math.round((exit.getTime() - entry.getTime()) / MS_PER_DAY) + 1;
 }
 
-/** Verifica che un viaggio sia valido: serve solo l'ingresso; se è impostata
- *  anche l'uscita, questa non può precedere l'ingresso. */
+/** Vero solo per date ISO reali in formato YYYY-MM-DD. Il controllo di
+ *  andata e ritorno scarta date impossibili come 2026-02-31, che Date.UTC
+ *  sposterebbe in silenzio al 3 marzo. */
+export function isValidISODate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  return toISO(parseISO(dateStr)) === dateStr;
+}
+
+/** Verifica che un viaggio sia valido: ingresso obbligatorio e data reale;
+ *  se è impostata anche l'uscita, deve essere una data reale non precedente. */
 export function isValidTrip(entry: string, exit?: string): boolean {
-  if (!entry) return false;
+  if (!entry || !isValidISODate(entry)) return false;
   if (!exit) return true;
-  return parseISO(exit).getTime() >= parseISO(entry).getTime();
+  return isValidISODate(exit) && parseISO(exit).getTime() >= parseISO(entry).getTime();
+}
+
+/** Vero se l'ingresso è nel futuro ma manca l'uscita: un viaggio pianificato
+ *  non può essere trattato come "in corso" (durata negativa, calcoli falsati). */
+export function isFutureEntryWithoutExit(
+  entry: string,
+  exit?: string,
+  today: string = todayISO()
+): boolean {
+  return Boolean(entry) && !exit && isValidISODate(entry) && entry > today;
+}
+
+/** Somma (o sottrae) giorni a una data ISO, restituendo una data ISO. */
+export function addDaysISO(iso: string, days: number): string {
+  return toISO(new Date(parseISO(iso).getTime() + days * MS_PER_DAY));
+}
+
+/** Primo giorno della finestra di 180 giorni che termina in `iso` (inclusa). */
+export function windowStartISO(iso: string): string {
+  return addDaysISO(iso, -(WINDOW_SIZE - 1));
 }
 
 /**
@@ -322,4 +350,188 @@ export function simulateStay(trips: Trip[], entryISO: string, maxHorizonDays = 9
   }
   const daysAllowed = Math.round((lastValid.getTime() - entry.getTime()) / MS_PER_DAY) + 1;
   return { alreadyOverAtEntry: false, daysAllowed, maxExit: toISO(lastValid), limitingTrip };
+}
+
+export interface OverLimitDay {
+  /** Primo giorno (ISO) in cui la finestra di 180 giorni supera i 90. */
+  date: string;
+  /** Giorni usati nella finestra che termina quel giorno. */
+  used: number;
+}
+
+/** Insieme dei giorni trascorsi in Schengen (numeri di giorno UTC). */
+function occupiedDayNumbers(trips: Trip[]): number[] {
+  const occupied = new Set<number>();
+  for (const trip of trips) {
+    if (!isValidTrip(trip.entry, trip.exit)) continue;
+    const end = parseISO(effectiveExit(trip)).getTime() / MS_PER_DAY;
+    for (let d = parseISO(trip.entry).getTime() / MS_PER_DAY; d <= end; d++) occupied.add(d);
+  }
+  return [...occupied].sort((a, b) => a - b);
+}
+
+/**
+ * Verifica se salvare `candidate` (aggiunta o modifica) farebbe superare i
+ * 90 giorni in una qualsiasi finestra che tocca il viaggio: tiene conto sia
+ * dei viaggi precedenti sia di quelli pianificati più avanti. Restituisce il
+ * primo giorno di sforamento, oppure null. Non blocca nulla: serve ad avvisare.
+ */
+export function findTripViolation(existingTrips: Trip[], candidate: Trip): OverLimitDay | null {
+  if (!isValidTrip(candidate.entry, candidate.exit)) return null;
+  const stayExit = candidate.exit && candidate.exit.length > 0 ? candidate.exit : todayISO();
+  if (stayExit < candidate.entry) return null;
+  const others = existingTrips.filter((t) => t.id !== candidate.id);
+  const date = firstViolation(others, candidate.entry, stayExit);
+  if (!date) return null;
+  return { date, used: usedInWindowUTC([...others, candidate], parseISO(date)) };
+}
+
+/**
+ * Primo giorno, a partire da `fromISO` (incluso; senza argomento: dall'inizio),
+ * in cui i viaggi registrati superano i 90 giorni nella finestra di 180.
+ * Usato dal riepilogo per avvisare sui viaggi pianificati che sforano in futuro
+ * anche quando oggi si è in regola.
+ */
+export function firstOverLimitDay(trips: Trip[], fromISO?: string): OverLimitDay | null {
+  const days = occupiedDayNumbers(trips);
+  const from = fromISO && isValidISODate(fromISO) ? parseISO(fromISO).getTime() / MS_PER_DAY : -Infinity;
+  let lo = 0;
+  for (let hi = 0; hi < days.length; hi++) {
+    const d = days[hi];
+    while (days[lo] < d - (WINDOW_SIZE - 1)) lo++;
+    if (d >= from && hi - lo + 1 > MAX_DAYS) {
+      return { date: toISO(new Date(d * MS_PER_DAY)), used: hi - lo + 1 };
+    }
+  }
+  return null;
+}
+
+/**
+ * Giorni già trascorsi nella finestra attuale che ne usciranno entro
+ * `untilISO`: spiega perché il soggiorno consecutivo possibile può superare
+ * i giorni disponibili oggi. Restituisce conteggio e intervallo di uscita.
+ */
+export function expiringWindowDays(
+  trips: Trip[],
+  today: string,
+  untilISO: string
+): { count: number; from: string; to: string } | null {
+  const windowStart = windowStartISO(today);
+  const expiries: string[] = [];
+  for (const d of occupiedDayNumbers(trips)) {
+    const iso = toISO(new Date(d * MS_PER_DAY));
+    if (iso < windowStart || iso > today) continue;
+    const expiry = addDaysISO(iso, WINDOW_SIZE);
+    if (expiry > today && expiry <= untilISO) expiries.push(expiry);
+  }
+  if (expiries.length === 0) return null;
+  expiries.sort();
+  return { count: expiries.length, from: expiries[0], to: expiries[expiries.length - 1] };
+}
+
+export type SummaryKind = "outside" | "inside" | "lastDay" | "waiting" | "over";
+
+export interface SummaryState {
+  kind: SummaryKind;
+  /** Numero grande del riepilogo; il significato dipende da `kind`. */
+  heroNumber: number;
+  today: string;
+  used: number;
+  remaining: number;
+  planned: number;
+  level: ComplianceStatus["level"];
+  inside: boolean;
+  /** Giorni consecutivi restabili da oggi, oggi incluso (dentro/fuori disponibile). */
+  daysAllowed: number;
+  maxExit: string | null;
+  nextEntry: string;
+  /** Giorno corrente del soggiorno in corso (1 = primo giorno), se dentro. */
+  currentStayDay: number | null;
+  limitingTrip: Trip | null;
+  /** Giorni oltre il limite, solo per kind "over". */
+  overBy: number;
+}
+
+/**
+ * Stato del riepilogo essenziale. Il numero grande conta, a seconda dello
+ * stato: giorni disponibili oggi (fuori), giorni ancora restabili oggi
+ * incluso (dentro: l'ultimo giorno vale 1, non 0), 0 se si deve aspettare
+ * o si è oltre il limite.
+ */
+export function getSummaryState(trips: Trip[], referenceDate: Date = new Date()): SummaryState {
+  const today = todayISO(referenceDate);
+  const status = getComplianceStatus(trips, referenceDate);
+  const planned = plannedDaysAfter(trips, referenceDate);
+  const containing = trips.filter(
+    (t) => isValidTrip(t.entry, t.exit) && t.entry <= today && effectiveExit(t) >= today
+  );
+  const inside = containing.length > 0;
+  const earliestEntry = inside ? containing.map((t) => t.entry).sort()[0] : null;
+  const currentStayDay = earliestEntry
+    ? Math.round((parseISO(today).getTime() - parseISO(earliestEntry).getTime()) / MS_PER_DAY) + 1
+    : null;
+  const base = {
+    today,
+    used: status.used,
+    remaining: status.remaining,
+    planned,
+    level: status.level,
+    inside,
+    currentStayDay,
+  };
+
+  if (status.used > MAX_DAYS) {
+    const nextEntry = inside ? today : nextAvailableEntry(trips, referenceDate);
+    const sim = inside ? null : simulateStay(trips, nextEntry);
+    return {
+      ...base,
+      kind: "over",
+      heroNumber: 0,
+      daysAllowed: 0,
+      maxExit: sim?.maxExit ?? null,
+      nextEntry,
+      limitingTrip: sim?.limitingTrip ?? null,
+      overBy: status.used - MAX_DAYS,
+    };
+  }
+
+  if (inside) {
+    const sim = simulateStay(trips, today);
+    const daysAllowed = Math.max(1, sim.daysAllowed);
+    return {
+      ...base,
+      kind: daysAllowed <= 1 ? "lastDay" : "inside",
+      heroNumber: daysAllowed,
+      daysAllowed,
+      maxExit: sim.maxExit ?? today,
+      nextEntry: today,
+      limitingTrip: sim.limitingTrip,
+      overBy: 0,
+    };
+  }
+
+  const nextEntry = nextAvailableEntry(trips, referenceDate);
+  const sim = simulateStay(trips, nextEntry);
+  if (nextEntry === today && !sim.alreadyOverAtEntry) {
+    return {
+      ...base,
+      kind: "outside",
+      heroNumber: Math.max(0, status.remaining),
+      daysAllowed: sim.daysAllowed,
+      maxExit: sim.maxExit,
+      nextEntry,
+      limitingTrip: sim.limitingTrip,
+      overBy: 0,
+    };
+  }
+  return {
+    ...base,
+    kind: "waiting",
+    heroNumber: 0,
+    daysAllowed: sim.daysAllowed,
+    maxExit: sim.maxExit,
+    nextEntry,
+    limitingTrip: sim.limitingTrip,
+    overBy: 0,
+  };
 }

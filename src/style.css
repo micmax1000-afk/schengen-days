@@ -44,12 +44,19 @@ select {
 }
 
 .app {
+  width: 100%;
   max-width: 640px;
   margin: 0 auto;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 16px 16px 32px;
+  /* Edge-to-edge (target API 36): il contenuto non finisce sotto
+     barra di stato, gesture bar o ritagli dello schermo. */
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
 }
 
 /* ---------- Intestazione ---------- */
@@ -104,6 +111,7 @@ select {
 
 .language-switcher {
   font-size: 0.8rem;
+  min-height: 44px;
   padding: 6px 10px;
   border: 1px solid var(--paper-line);
   border-radius: 999px;
@@ -118,6 +126,18 @@ select {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+}
+
+.app__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app__col > * {
+  min-width: 0;
 }
 
 .trip-form,
@@ -178,7 +198,7 @@ select {
   background-color: var(--card);
 }
 
-/* ---------- Riepilogo ---------- */
+/* ---------- Riepilogo essenziale ---------- */
 
 .summary {
   background: var(--card);
@@ -212,120 +232,9 @@ select {
   background: var(--stamp-red);
 }
 
-.summary__ring-wrap {
-  position: relative;
-  width: 160px;
-  height: 160px;
-  margin: 0 auto 18px;
-}
-
-.summary__ring {
-  width: 100%;
-  height: 100%;
-}
-
-.summary__ring-bg {
-  fill: none;
-  stroke: var(--paper-line);
-  stroke-width: 11;
-}
-
-.summary__ring-fg {
-  fill: none;
-  stroke-width: 11;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.5s ease;
-}
-
-.summary__ring-fg--ok {
-  stroke: var(--petrol);
-}
-
-.summary__ring-fg--warning {
-  stroke: var(--amber);
-}
-
-.summary__ring-fg--full {
-  stroke: var(--orange);
-}
-
-.summary__ring-fg--over {
-  stroke: var(--stamp-red);
-}
-
-.summary__ring-text {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.summary__ring-number {
-  font-family: var(--mono);
-  font-size: 2.8rem;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1;
-}
-
-.summary__ring-label {
-  margin-top: 6px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--ink-soft);
-}
-
-.summary__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  text-align: start;
-}
-
-.summary__stat {
-  background: var(--paper);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.summary__label {
-  margin: 0;
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.3;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
-}
-
-.summary__value {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.summary__unit {
-  margin-inline-start: 2px;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-
 .summary__status {
   display: inline-block;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 7px 14px;
   border-radius: 18px;
   line-height: 1.35;
@@ -353,45 +262,96 @@ select {
   color: var(--stamp-red);
 }
 
-.summary__next {
-  margin-top: 16px;
-  border: 1px solid var(--paper-line);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  text-align: start;
+/* Numero grande: unico eroe della schermata, significato nell'etichetta */
+.summary__hero {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
 }
 
-.summary__next-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.summary__next-cell {
-  padding: 12px 14px;
-}
-
-.summary__next-cell + .summary__next-cell {
-  border-inline-start: 1px solid var(--paper-line);
-}
-
-.summary__next-date {
-  margin: 6px 0 0;
+.summary__hero-number {
   font-family: var(--mono);
-  font-size: 1.25rem;
+  font-size: clamp(4rem, 22vw, 5.5rem);
   font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-}
-
-.summary__next-date--today {
-  font-family: "Space Grotesk", sans-serif;
+  line-height: 1;
   color: var(--petrol);
 }
 
-.summary__next-sub {
-  margin: 4px 0 0;
+.summary--warning .summary__hero-number {
+  color: var(--amber-dark);
+}
+
+.summary--full .summary__hero-number {
+  color: var(--orange-dark);
+}
+
+.summary--over .summary__hero-number {
+  color: var(--stamp-red);
+}
+
+.summary__hero-label {
   font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
   color: var(--ink-soft);
+  max-width: 32ch;
+}
+
+.summary__divider {
+  border: 0;
+  border-top: 1px solid var(--paper-line);
+  margin: 18px 8px 14px;
+}
+
+.summary__date-label {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.summary__big-date {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 6vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--petrol);
+  overflow-wrap: break-word;
+}
+
+.summary__big-date--alert {
+  color: var(--stamp-red);
+}
+
+.summary__date-sub {
+  margin: 5px 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+/* Avvisi sempre visibili, mai dietro la disclosure dei dettagli */
+.summary__alert {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  background: var(--amber-tint);
+  border: 1px solid #ecd3a3;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--amber-dark);
+  text-align: start;
+}
+
+.summary--over .summary__alert {
+  background: var(--red-tint);
+  border-color: #efc4bf;
+  color: var(--stamp-red);
 }
 
 .summary__planned-note,
@@ -399,11 +359,12 @@ select {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 10px 14px;
   background: var(--amber-tint);
-  border-top: 1px solid #ecd3a3;
-  font-size: 0.8rem;
+  border: 1px solid #ecd3a3;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--amber-dark);
@@ -412,18 +373,71 @@ select {
 
 .simulate__planned-note {
   margin: 10px -14px -12px !important;
+  border: 0;
+  border-top: 1px solid #ecd3a3;
   border-radius: 0 0 var(--radius-sm) var(--radius-sm);
 }
 
-.summary__projection {
-  margin: 12px 0 0;
-  font-size: 0.82rem;
-  line-height: 1.45;
+/* Disclosure discreta dei dettagli */
+.summary__why {
+  margin-top: 14px;
+  border: 0;
+  background: none;
   color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px 10px;
+}
+
+/* Focus visibile per tastiera/mouse (foldable con tastiera, desktop) */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(22, 119, 125, 0.45);
+  outline-offset: 2px;
+}
+
+.summary__details {
+  margin-top: 8px;
   background: var(--paper);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  padding: 12px 14px;
   text-align: start;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.summary__details p {
+  margin: 0;
+}
+
+.summary__details p + p {
+  margin-top: 8px;
+}
+
+/* Un solo pulsante principale, coerente con lo stato */
+.summary__cta {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--petrol);
+  color: #fff;
+  padding: 15px 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.summary__cta:hover {
+  background: var(--petrol-light);
 }
 
 /* ---------- Modulo viaggio ---------- */
@@ -683,7 +697,7 @@ select {
   font-family: var(--mono);
   font-size: 0.88rem;
   font-weight: 600;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .trip-list__meta {
@@ -711,8 +725,8 @@ select {
 
 .trip-list__edit,
 .trip-list__remove {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -780,8 +794,8 @@ select {
   background: var(--paper);
   border: none;
   border-radius: 50%;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
@@ -1100,10 +1114,229 @@ select {
 }
 
 @media (max-width: 360px) {
-  .summary__value {
-    font-size: 1.35rem;
-  }
   .app-header h1 {
     font-size: 1.15rem;
+  }
+}
+
+/* ============================================================
+   Layout adattivo: foldable, tablet, multi-window
+   - <600px: colonna singola (telefono, foldable chiuso, split stretto)
+   - >=600px: contenitore più largo, tipografia scalata
+   - >=840px: due colonne reali (foldable aperto / tablet)
+   - >=1200px: larghezza massima contenuta
+   Nessun lock di orientamento: a ogni larghezza/altezza il layout
+   resta scrollabile e i pulsanti raggiungibili.
+   ============================================================ */
+
+/* Hover solo dove esiste un puntatore preciso: su touch niente
+   stati "incollati" dopo il tap. */
+@media (hover: none) {
+  .trip-form button:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* ---------- Schermi medi: >=600px ---------- */
+
+@media (min-width: 600px) {
+  .app {
+    max-width: 760px;
+    padding-top: max(24px, env(safe-area-inset-top));
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+    padding-left: max(28px, env(safe-area-inset-left));
+    padding-right: max(28px, env(safe-area-inset-right));
+  }
+
+  .app-header h1 {
+    font-size: clamp(1.3rem, 3.5vw, 1.7rem);
+  }
+
+  .app-header p {
+    font-size: 0.95rem;
+  }
+
+  .app__main,
+  .app__col {
+    gap: 20px;
+  }
+
+  .trip-form,
+  .calendar,
+  .simulate,
+  .backup {
+    padding: 22px;
+  }
+
+  .summary {
+    padding: 30px 28px 24px;
+  }
+
+  .summary__hero-number {
+    font-size: clamp(5rem, 16vw, 7rem);
+  }
+
+  .summary__big-date {
+    font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+  }
+
+  .summary__cta {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .calendar__cell {
+    font-size: 0.95rem;
+  }
+
+  .backup__actions {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .app__footer {
+    max-width: 640px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+
+/* ---------- Schermi grandi: >=840px, due colonne ---------- */
+
+@media (min-width: 840px) {
+  .app {
+    max-width: 1180px;
+  }
+
+  .app__main {
+    display: grid;
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .app__col {
+    gap: 24px;
+  }
+
+
+  .summary__hero-number {
+    font-size: clamp(5.5rem, 10vw, 7.5rem);
+  }
+
+  .trip-form__column {
+    flex-basis: 160px;
+  }
+
+  .calendar__cell {
+    font-size: 1rem;
+  }
+}
+
+/* Colonna primaria sticky solo se l'altezza la contiene tutta
+   (riepilogo + form): altrimenti intrappolerebbe il form fuori schermo,
+   es. foldable aperto in landscape. */
+@media (min-width: 840px) and (min-height: 1200px) {
+  .app__col--primary {
+    position: sticky;
+    top: max(16px, env(safe-area-inset-top));
+  }
+}
+
+/* ---------- Schermi molto grandi: >=1200px ---------- */
+
+@media (min-width: 1200px) {
+  .app {
+    max-width: 1280px;
+    padding-left: max(40px, env(safe-area-inset-left));
+    padding-right: max(40px, env(safe-area-inset-right));
+  }
+
+  .app__main {
+    grid-template-columns: minmax(420px, 480px) minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+/* ---------- Landscape con altezza ridotta / tabletop ---------- */
+
+@media (max-height: 500px) {
+  .app {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    margin-bottom: 12px;
+  }
+
+  .summary {
+    padding: 16px 16px 14px;
+  }
+
+  .summary__hero-number {
+    font-size: clamp(3rem, 14vh, 4.5rem);
+  }
+
+  .summary__divider {
+    margin: 12px 8px 10px;
+  }
+
+  .summary__big-date {
+    font-size: clamp(1.2rem, 5vh, 1.6rem);
+  }
+}
+
+/* ---------- Posture foldable (dove supportate) ---------- */
+
+/* Due segmenti orizzontali (libro): una colonna per segmento, con il
+   vuoto centrale pari alla cerniera così niente finisce sotto la piega.
+   Se env() dei segmenti non è supportato, la dichiarazione cade e
+   resta il gap del layout >=840px. */
+@media (horizontal-viewport-segments: 2) {
+  .app {
+    max-width: none;
+  }
+
+  .app__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: max(
+      24px,
+      calc(env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px))
+    );
+    align-items: start;
+  }
+}
+
+/* Due segmenti verticali (tabletop): il riepilogo sta nel segmento
+   superiore senza superare la cerniera, il resto scorre sotto. */
+@media (vertical-viewport-segments: 2) {
+  .app__main {
+    row-gap: max(
+      16px,
+      calc(env(viewport-segment-top 0 1, 0px) - env(viewport-segment-bottom 0 0, 0px))
+    );
+  }
+
+  .summary {
+    max-height: env(viewport-segment-height 0 0, none);
+    overflow-y: auto;
+  }
+}
+
+/* Postura semi-aperta: compatta come il landscape basso. */
+@media (device-posture: folded) and (orientation: landscape) {
+  .summary__hero-number {
+    font-size: clamp(3.5rem, 18vh, 5.5rem);
+  }
+
+  .summary {
+    padding: 18px 16px 14px;
   }
 }

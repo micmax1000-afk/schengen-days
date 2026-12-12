@@ -52,4 +52,6 @@ This app is provided for informational purposes only, "as is", with no guarantee
   rejected under the impersonation policy)
 - **Feature graphic**: store/feature-graphic-1024x500.png (1024×500)
 - **Screenshots**: still needed — 2-3 real phone screenshots of the app
-  in use (e.g. main screen, calendar, form with flag preview)
+  in use (e.g. main screen, calendar, form with flag preview), plus
+  foldable/tablet screenshots for large-screen listings.
+  See `play-console-foldable-checklist.md` for the full checklist.
