@@ -1,4 +1,4 @@
-# Play Console — checklist foldable / schermi grandi (v2.2.0)
+# Play Console — checklist foldable / schermi grandi (v2.3.4)
 
 Stato al 12/12/2026, branch `fix/essential-summary-and-warnings`.
 Contesto: da agosto 2026 Play richiede target API 36 per gli aggiornamenti;
@@ -79,12 +79,12 @@ adaptive Tier 3 con screenshot foldable per gli aggiornamenti.
       prima della produzione
 - [ ] Dichiarazioni in console coerenti con la nuova versione (scheda
       store, screenshot aggiornati al nuovo riepilogo, note di rilascio
-      2.2.0) e rigenerazione degli screenshot social con il vecchio
+      2.3.4) e rigenerazione degli screenshot social con il vecchio
       riepilogo "83 TI RESTANO"
 
 ## Note
 
-- Versione invariata rispetto alla release in preparazione: 2.2.0,
-  versionCode 16 (l'adattamento foldable entra nella stessa release).
+- Release 2.3.4, versionCode 20304 (schema: versione codificata come
+  2*10000 + 3*100 + 4), sopra la 2.3.3 già presente su Play Console.
 - Nessun test di componente UI: layout verificato da build/typecheck e
   analisi CSS; la prova visiva su emulatore resta nella checklist sopra.
