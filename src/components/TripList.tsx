@@ -9,6 +9,7 @@ interface Props {
   editingId?: string | null;
   /** Giorni rimanenti attuali (calcolati sull'insieme di tutti i viaggi), usati per il conto alla rovescia del viaggio in corso. */
   remainingDays: number;
+  onShowPdf: () => void;
 }
 
 function formatDate(iso: string): string {
@@ -16,7 +17,7 @@ function formatDate(iso: string): string {
   return `${d}/${m}/${y.slice(2)}`;
 }
 
-export default function TripList({ trips, onRemove, onEdit, editingId, remainingDays }: Props) {
+export default function TripList({ trips, onRemove, onEdit, editingId, remainingDays, onShowPdf }: Props) {
   const { t } = useLanguage();
 
   if (trips.length === 0) {
@@ -30,34 +31,6 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
 
   const sorted = sortTripsDesc(trips);
 
-  // Report PDF: copia la sezione .print-report (nascosta a schermo) in una
-  // finestra di stampa dedicata. Nella WebView Android window.open può
-  // essere bloccato o restituire null: in quel caso fallback a
-  // window.print() sulla pagina corrente, dove @media print mostra solo
-  // il report. Nessuna dipendenza aggiuntiva.
-  const handlePrintPdf = () => {
-    const report = document.querySelector(".print-report");
-    const win = window.open("", "_blank");
-    if (!win || !report) {
-      window.print();
-      return;
-    }
-    win.document.write(
-      `<!doctype html><html><head><meta charset="utf-8"><title>StampDays — PDF</title>` +
-        `<style>body{font-family:system-ui,sans-serif;color:#0b1f3a;margin:32px}` +
-        `h1{font-size:1.4rem;margin:0 0 2px;color:#00339c}` +
-        `h2{font-size:1rem;margin:0 0 14px;color:#5a6b82;font-weight:600}` +
-        `table{width:100%;border-collapse:collapse;font-size:.9rem}` +
-        `th,td{border-bottom:1px solid #d7e0ee;padding:7px 8px;text-align:start}` +
-        `th{color:#00339c}.print-report__total{margin-top:14px;font-weight:700}` +
-        `.print-report__note{margin-top:18px;font-size:.75rem;color:#5a6b82}</style>` +
-        `</head><body>${report.innerHTML}</body></html>`
-    );
-    win.document.close();
-    win.focus();
-    win.print();
-  };
-
   return (
     <section className="trips">
       <h2 className="trips__title">
@@ -65,7 +38,7 @@ export default function TripList({ trips, onRemove, onEdit, editingId, remaining
         <button
           type="button"
           className="trips__pdf"
-          onClick={handlePrintPdf}
+          onClick={onShowPdf}
           aria-label={`${t.tripsTitle} — PDF`}
         >
           PDF

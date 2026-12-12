@@ -120,6 +120,8 @@ export interface Dict {
   detailsUsedPlannedWindow: (used: number, planned: number, from: string, to: string) => string;
   detailsExpiring: (count: number, from: string, to: string) => string;
   plannedNeedsExit: string;
+  closeLabel: string;
+  savePdfLabel: string;
 }
 
 export const translations: Record<Lang, Dict> = {
@@ -237,6 +239,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count === 1 ? "jour déjà passé sortira" : "jours déjà passés sortiront"} de la fenêtre entre le ${from} et le ${to}, libérant de la place pendant votre séjour : c'est pourquoi un séjour consécutif peut dépasser les jours disponibles aujourd'hui.`,
     plannedNeedsExit: "Prévu — ajoutez une date de sortie",
+    closeLabel: "Fermer",
+    savePdfLabel: "Enregistrer le PDF",
   },
   he: {
     appTitle: "StampDays",
@@ -344,6 +348,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ימים שכבר עברו יצאו מהחלון בין ${from} ל־${to} ויפנו מקום בזמן השהייה: לכן שהייה רצופה יכולה לעלות על הימים הזמינים היום.`,
     plannedNeedsExit: "מתוכננת — הוסף תאריך יציאה",
+    closeLabel: "סגור",
+    savePdfLabel: "שמור PDF",
     backupTitle: "גיבוי נתונים",
     exportBackup: "ייצוא גיבוי",
     shareBackup: "שתף גיבוי",
@@ -466,6 +472,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count === 1 ? "giorno già trascorso uscirà" : "giorni già trascorsi usciranno"} dalla finestra tra il ${from} e il ${to}, liberando spazio mentre sei dentro: per questo il soggiorno consecutivo possibile può superare i giorni disponibili oggi.`,
     plannedNeedsExit: "Pianificato — aggiungi una data di uscita",
+    closeLabel: "Chiudi",
+    savePdfLabel: "Salva PDF",
   },
   en: {
     appTitle: "StampDays",
@@ -581,6 +589,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count === 1 ? "day already spent will leave" : "days already spent will leave"} the window between ${from} and ${to}, freeing up space while you are inside: that is why a consecutive stay can exceed the days available today.`,
     plannedNeedsExit: "Planned — add an exit date",
+    closeLabel: "Close",
+    savePdfLabel: "Save PDF",
   },
   zh: {
     appTitle: "StampDays",
@@ -692,6 +702,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `已有 ${count} 天将在 ${from} 至 ${to} 之间离开该窗口，在您停留期间释放空间：因此连续停留天数可以超过今天可用天数。`,
     plannedNeedsExit: "已计划 — 请添加离境日期",
+    closeLabel: "关闭",
+    savePdfLabel: "保存 PDF",
   },
   ar: {
     appTitle: "StampDays",
@@ -807,6 +819,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count >= 3 && count <= 10 ? "أيام" : "يومًا"} من الأيام الماضية ستخرج من الفترة بين ${from} و${to}، مما يحرر مساحة أثناء وجودك بالداخل: لهذا يمكن أن تتجاوز الإقامة المتتالية الأيام المتاحة اليوم.`,
     plannedNeedsExit: "مخطط لها — أضف تاريخ مغادرة",
+    closeLabel: "إغلاق",
+    savePdfLabel: "حفظ PDF",
   },
   es: {
     appTitle: "StampDays",
@@ -922,6 +936,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count === 1 ? "día ya transcurrido saldrá" : "días ya transcurridos saldrán"} de la ventana entre el ${from} y el ${to}, liberando espacio mientras estás dentro: por eso una estancia consecutiva puede superar los días disponibles hoy.`,
     plannedNeedsExit: "Planificado: añade una fecha de salida",
+    closeLabel: "Cerrar",
+    savePdfLabel: "Guardar PDF",
   },
   pt: {
     appTitle: "StampDays",
@@ -1037,6 +1053,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} ${count === 1 ? "dia já passado sairá" : "dias já passados sairão"} da janela entre ${from} e ${to}, libertando espaço enquanto estiver dentro: é por isso que uma estadia consecutiva pode ultrapassar os dias disponíveis hoje.`,
     plannedNeedsExit: "Planeado — adicione uma data de saída",
+    closeLabel: "Fechar",
+    savePdfLabel: "Salvar PDF",
   },
   ru: {
     appTitle: "StampDays",
@@ -1151,6 +1169,8 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `${count} дн. из уже проведённых выйдут из окна с ${from} по ${to}, освобождая место во время пребывания: поэтому непрерывное пребывание может превышать число дней, доступных сегодня.`,
     plannedNeedsExit: "Запланировано — добавьте дату выезда",
+    closeLabel: "Закрыть",
+    savePdfLabel: "Сохранить PDF",
   },
   hi: {
     appTitle: "StampDays",
@@ -1265,5 +1285,7 @@ export const translations: Record<Lang, Dict> = {
     detailsExpiring: (count, from, to) =>
       `बीते हुए ${count} दिन ${from} और ${to} के बीच विंडो से बाहर हो जाएँगे, जिससे आपके अंदर रहते हुए जगह बनेगी: इसलिए लगातार प्रवास आज उपलब्ध दिनों से अधिक हो सकता है।`,
     plannedNeedsExit: "नियोजित — निकास तिथि जोड़ें",
+    closeLabel: "बंद करें",
+    savePdfLabel: "PDF सहेजें",
   },
 };

@@ -113,23 +113,76 @@ select {
   color: var(--brand-yellow);
 }
 
+/* Selettore lingua custom: pulsante compatto + menu proprio.
+   Il select nativo troncava l'etichetta in WebView Android. */
 .language-switcher {
-  font-size: 0.85rem;
-  font-weight: 600;
+  position: relative;
+  flex: none;
+}
+
+.language-switcher__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 40px;
-  width: 86px;
-  padding: 6px 8px;
-  text-overflow: ellipsis;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
   border: 1.5px solid rgba(255, 255, 255, 0.55);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  max-width: 86px;
+  cursor: pointer;
 }
 
-.language-switcher option {
-  color: var(--ink);
+.language-switcher__chevron {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.language-switcher__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 60;
+  min-width: 220px;
+  max-height: min(70vh, 440px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
   background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 32, 92, 0.35);
+}
+
+.language-switcher__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.language-switcher__menu button:hover,
+.language-switcher__menu button:focus-visible {
+  background: #eef2f8;
+}
+
+.language-switcher__menu button.is-selected {
+  color: #00339c;
+  background: #e3ebfa;
 }
 
 /* ---------- Layout comune delle schede ---------- */
@@ -1373,65 +1426,148 @@ input:focus-visible {
   }
 }
 
-/* ---------- Report PDF (stampa) ---------- */
+/* ---------- Report PDF: anteprima in-app ---------- */
+.report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.report-overlay__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: #00339c;
+  color: #fff;
+}
+
+.report-overlay__close {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.report-overlay__title {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.report-overlay__spacer {
+  width: 92px;
+}
+
+.report-overlay__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 18px;
+}
+
+.report-overlay__actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid #d7e0ee;
+  background: #fff;
+}
+
+.report-overlay__save {
+  flex: 1;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  background: #00339c;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.report-overlay__save:disabled {
+  opacity: 0.6;
+}
+
+.report-overlay__back {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #00339c;
+  background: #fff;
+  border: 2px solid #00339c;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
 .print-report {
-  display: none;
+  color: #0b1f3a;
+  font-family: system-ui, sans-serif;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.print-report h1 {
+  font-size: 1.5rem;
+  margin: 0 0 2px;
+  color: #00339c;
+}
+
+.print-report h2 {
+  font-size: 1rem;
+  margin: 0 0 16px;
+  color: #5a6b82;
+  font-weight: 600;
+}
+
+.print-report table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.print-report th,
+.print-report td {
+  border-bottom: 1px solid #d7e0ee;
+  padding: 8px;
+  text-align: start;
+}
+
+.print-report th {
+  color: #00339c;
+}
+
+.print-report__total {
+  margin-top: 16px;
+  font-weight: 700;
+}
+
+.print-report__note {
+  margin-top: 20px;
+  font-size: 0.8rem;
+  color: #5a6b82;
 }
 
 @media print {
-  .app > *:not(.print-report) {
+  .app > *:not(.report-overlay) {
     display: none !important;
   }
 
-  .app {
-    max-width: none;
-    padding: 0;
+  .report-overlay {
+    position: static;
   }
 
-  .print-report {
-    display: block;
-    color: #0b1f3a;
-    font-family: system-ui, sans-serif;
-  }
-
-  .print-report h1 {
-    font-size: 1.4rem;
-    margin: 0 0 2px;
-    color: #00339c;
-  }
-
-  .print-report h2 {
-    font-size: 1rem;
-    margin: 0 0 14px;
-    color: #5a6b82;
-    font-weight: 600;
-  }
-
-  .print-report table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-
-  .print-report th,
-  .print-report td {
-    border-bottom: 1px solid #d7e0ee;
-    padding: 7px 8px;
-    text-align: start;
-  }
-
-  .print-report th {
-    color: #00339c;
-  }
-
-  .print-report__total {
-    margin-top: 14px;
-    font-weight: 700;
-  }
-
-  .print-report__note {
-    margin-top: 18px;
-    font-size: 0.75rem;
-    color: #5a6b82;
+  .report-overlay__bar,
+  .report-overlay__actions {
+    display: none !important;
   }
 }

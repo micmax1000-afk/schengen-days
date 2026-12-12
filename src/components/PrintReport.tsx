@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   ComplianceStatus,
   Trip,
@@ -7,10 +8,12 @@ import {
   tripDuration,
 } from "../utils/calculator";
 import { useLanguage } from "../i18n/LanguageContext";
+import { savePdf } from "../utils/pdfReport";
 
 interface Props {
   trips: Trip[];
   status: ComplianceStatus;
+  onClose: () => void;
 }
 
 function formatDate(iso: string): string {
@@ -19,62 +22,137 @@ function formatDate(iso: string): string {
 }
 
 /**
- * Report dei viaggi per la stampa/PDF: nascosto a schermo, è l'unico
- * contenuto mostrato da @media print. Il pulsante PDF in TripList lo
- * copia in una finestra di stampa; se window.open è bloccato (WebView
- * Android), il fallback è window.print() su questa pagina, dove il CSS
- * di stampa lascia visibile solo questa sezione.
+ * Anteprima report viaggi a tutto schermo, dentro l'app: si chiude con
+ * il pulsante Chiudi, con Esc o con il tasto Indietro di Android
+ * (pushState + popstate). "Salva PDF" genera un vero file PDF e lo
+ * condivide/salva tramite il sistema. Prima il pulsante PDF apriva una
+ * finestra di stampa: nella WebView non si salvava e non si tornava
+ * indietro.
  */
-export default function PrintReport({ trips, status }: Props) {
-  const { t } = useLanguage();
+export default function PrintReport({ trips, status, onClose }: Props) {
+  const { t, isRtl } = useLanguage();
+  const [saving, setSaving] = useState(false);
   const today = todayISO();
   const sorted = sortTripsDesc(trips);
   const totalDays = sorted.reduce((sum, trip) => {
-    // Viaggio futuro senza uscita: durata non definita, escluso dal totale.
     if (isOngoing(trip) && trip.entry > today) return sum;
     return sum + Math.max(0, tripDuration(trip));
   }, 0);
 
+  useEffect(() => {
+    window.history.pushState({ stampdaysReport: true }, "");
+    const onPop = () => onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") window.history.back();
+    };
+    window.addEventListener("popstate", onPop);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const rows = sorted.map((trip) => {
+    const futureWithoutExit = isOngoing(trip) && trip.entry > today;
+    return {
+      id: trip.id,
+      entry: formatDate(trip.entry),
+      exit: futureWithoutExit
+        ? t.plannedLabel
+        : isOngoing(trip)
+          ? t.ongoingLabel
+          : formatDate(trip.exit!),
+      days: futureWithoutExit ? "—" : String(tripDuration(trip)),
+      note: trip.note ?? "",
+    };
+  });
+  const totalLine = `${t.totalLast180}: ${status.used} / 90 · ${t.daysRemaining}: ${status.remaining} · ${t.tripsTitle}: ${totalDays} ${t.daysUnit}`;
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await savePdf(
+        {
+          title: t.appTitle,
+          subtitle: `${t.appSubtitle} — ${t.tripsTitle} (${formatDate(today)})`,
+          headers: [t.entryDate, t.exitDate, t.daysUnit, t.note],
+          rows: rows.map((r) => [r.entry, r.exit, r.days, r.note]),
+          totalLine,
+          note: t.disclaimer,
+          rtl: isRtl,
+        },
+        `stampdays-viaggi-${today}.pdf`
+      );
+    } catch {
+      // Condivisione annullata dall'utente: nessuna azione.
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
-    <section className="print-report" aria-hidden="true">
-      <h1>{t.appTitle}</h1>
-      <h2>
-        {t.appSubtitle} — {t.tripsTitle} ({formatDate(today)})
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>{t.entryDate}</th>
-            <th>{t.exitDate}</th>
-            <th>{t.daysUnit}</th>
-            <th>{t.note}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((trip) => {
-            const futureWithoutExit = isOngoing(trip) && trip.entry > today;
-            return (
-              <tr key={trip.id}>
-                <td>{formatDate(trip.entry)}</td>
-                <td>
-                  {futureWithoutExit
-                    ? t.plannedLabel
-                    : isOngoing(trip)
-                      ? t.ongoingLabel
-                      : formatDate(trip.exit!)}
-                </td>
-                <td>{futureWithoutExit ? "—" : tripDuration(trip)}</td>
-                <td>{trip.note ?? ""}</td>
+    <div className="report-overlay" role="dialog" aria-modal="true" aria-label={`PDF — ${t.tripsTitle}`}>
+      <div className="report-overlay__bar">
+        <button
+          type="button"
+          className="report-overlay__close"
+          onClick={() => window.history.back()}
+        >
+          ← {t.closeLabel}
+        </button>
+        <span className="report-overlay__title">PDF</span>
+        <span className="report-overlay__spacer" aria-hidden="true" />
+      </div>
+      <div className="report-overlay__body">
+        <section className="print-report">
+          <h1>{t.appTitle}</h1>
+          <h2>
+            {t.appSubtitle} — {t.tripsTitle} ({formatDate(today)})
+          </h2>
+          <table>
+            <thead>
+              <tr>
+                <th>{t.entryDate}</th>
+                <th>{t.exitDate}</th>
+                <th>{t.daysUnit}</th>
+                <th>{t.note}</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className="print-report__total">
-        {t.totalLast180}: {status.used} / 90 · {t.daysRemaining}: {status.remaining} ·{" "}
-        {t.tripsTitle}: {totalDays} {t.daysUnit}
-      </p>
-      <p className="print-report__note">{t.disclaimer}</p>
-    </section>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.entry}</td>
+                  <td>{r.exit}</td>
+                  <td>{r.days}</td>
+                  <td>{r.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="print-report__total">{totalLine}</p>
+          <p className="print-report__note">{t.disclaimer}</p>
+        </section>
+      </div>
+      <div className="report-overlay__actions">
+        <button
+          type="button"
+          className="report-overlay__save"
+          onClick={handleSave}
+          disabled={saving}
+        >
+          {t.savePdfLabel}
+        </button>
+        <button
+          type="button"
+          className="report-overlay__back"
+          onClick={() => window.history.back()}
+        >
+          {t.closeLabel}
+        </button>
+      </div>
+    </div>
   );
 }
