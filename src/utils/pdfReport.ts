@@ -17,9 +17,9 @@ export interface PdfReportData {
   rtl: boolean;
 }
 
-const W = 1240; // A4 a 150 dpi
-const H = 1754;
-const MARGIN = 90;
+const W = 992; // A4 a 120 dpi: generazione piu' rapida, stampa comunque nitida
+const H = 1403;
+const MARGIN = 72;
 const BLUE = "#00339c";
 const INK = "#0b1f3a";
 const MUTED = "#5a6b82";
@@ -32,23 +32,23 @@ function drawReport(data: PdfReportData): HTMLCanvasElement {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = BLUE;
-  ctx.fillRect(0, 0, W, 18);
+  ctx.fillRect(0, 0, W, 14);
   const x0 = data.rtl ? W - MARGIN : MARGIN;
   ctx.textAlign = data.rtl ? "right" : "left";
   ctx.direction = data.rtl ? "rtl" : "ltr";
 
-  let y = 130;
+  let y = 104;
   ctx.fillStyle = BLUE;
-  ctx.font = "800 64px system-ui, sans-serif";
+  ctx.font = "800 51px system-ui, sans-serif";
   ctx.fillText(data.title, x0, y);
-  y += 56;
+  y += 45;
   ctx.fillStyle = MUTED;
-  ctx.font = "600 38px system-ui, sans-serif";
+  ctx.font = "600 30px system-ui, sans-serif";
   ctx.fillText(data.subtitle, x0, y);
-  y += 70;
+  y += 56;
 
   // Colonne: ingresso, uscita, giorni, nota
-  const colW = [300, 300, 140, W - 2 * MARGIN - 740];
+  const colW = [240, 240, 112, W - 2 * MARGIN - 592];
   const colX: number[] = [];
   let cx = MARGIN;
   for (const w of colW) {
@@ -59,10 +59,10 @@ function drawReport(data: PdfReportData): HTMLCanvasElement {
     data.rtl ? W - colX[i] - 12 : colX[i] + 12;
   ctx.textAlign = data.rtl ? "right" : "left";
 
-  ctx.font = "700 34px system-ui, sans-serif";
+  ctx.font = "700 27px system-ui, sans-serif";
   ctx.fillStyle = BLUE;
   data.headers.forEach((h, i) => ctx.fillText(h, cellX(i), y));
-  y += 22;
+  y += 18;
   ctx.strokeStyle = "#d7e0ee";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -70,11 +70,11 @@ function drawReport(data: PdfReportData): HTMLCanvasElement {
   ctx.lineTo(W - MARGIN, y);
   ctx.stroke();
 
-  ctx.font = "400 34px system-ui, sans-serif";
+  ctx.font = "400 27px system-ui, sans-serif";
   ctx.fillStyle = INK;
   for (const row of data.rows) {
-    y += 58;
-    if (y > H - 260) break; // una pagina: i viaggi oltre restano nell'app
+    y += 46;
+    if (y > H - 208) break; // una pagina: i viaggi oltre restano nell'app
     row.forEach((cell, i) => {
       let text = cell;
       while (text.length > 1 && ctx.measureText(text).width > colW[i] - 24) {
@@ -84,18 +84,18 @@ function drawReport(data: PdfReportData): HTMLCanvasElement {
     });
     ctx.strokeStyle = "#e6ecf5";
     ctx.beginPath();
-    ctx.moveTo(MARGIN, y + 18);
-    ctx.lineTo(W - MARGIN, y + 18);
+    ctx.moveTo(MARGIN, y + 14);
+    ctx.lineTo(W - MARGIN, y + 14);
     ctx.stroke();
   }
 
-  y += 92;
-  ctx.font = "700 38px system-ui, sans-serif";
+  y += 74;
+  ctx.font = "700 30px system-ui, sans-serif";
   ctx.fillStyle = INK;
-  wrapText(ctx, data.totalLine, x0, y, W - 2 * MARGIN, 50);
-  ctx.font = "400 28px system-ui, sans-serif";
+  wrapText(ctx, data.totalLine, x0, y, W - 2 * MARGIN, 32);
+  ctx.font = "400 22px system-ui, sans-serif";
   ctx.fillStyle = MUTED;
-  wrapText(ctx, data.note, x0, H - 150, W - 2 * MARGIN, 40);
+  wrapText(ctx, data.note, x0, H - 120, W - 2 * MARGIN, 40);
   return canvas;
 }
 
@@ -176,7 +176,7 @@ function jpegToPdf(jpeg: Uint8Array): Blob {
 export async function buildPdfBlob(data: PdfReportData): Promise<Blob> {
   const canvas = drawReport(data);
   const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.92)
+    canvas.toBlob(resolve, "image/jpeg", 0.85)
   );
   if (!blob) throw new Error("canvas jpeg failed");
   const jpeg = new Uint8Array(await blob.arrayBuffer());
