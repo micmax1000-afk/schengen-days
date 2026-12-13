@@ -7,7 +7,12 @@ import { LANGUAGES, Lang } from "../i18n/translations";
  * menu a tendina proprio. Il <select> nativo in WebView Android troncava
  * l'etichetta ("A...") per via di padding e freccia di sistema.
  */
-export default function LanguageSwitcher() {
+interface Props {
+  /** "header": pill compatta. "settings": riga piena nelle impostazioni. */
+  variant?: "header" | "settings";
+}
+
+export default function LanguageSwitcher({ variant = "header" }: Props) {
   const { selection, setLang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -34,7 +39,7 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <div className="language-switcher" ref={ref}>
+    <div className={`language-switcher language-switcher--${variant}`} ref={ref}>
       <button
         type="button"
         className="language-switcher__button"

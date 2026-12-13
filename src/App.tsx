@@ -3,19 +3,31 @@ import Header from "./components/Header";
 import TripForm from "./components/TripForm";
 import TripList from "./components/TripList";
 import Summary from "./components/Summary";
-import CalendarView from "./components/CalendarView";
 import SimulateEntry from "./components/SimulateEntry";
-import BackupControls from "./components/BackupControls";
+import Settings from "./components/Settings";
 import PrintReport from "./components/PrintReport";
 import { useLocalTrips } from "./utils/useLocalTrips";
 import { getComplianceStatus, simulateStay, isValidTrip, todayISO, tripContaining, Trip } from "./utils/calculator";
-import { useLanguage } from "./i18n/LanguageContext";
-import { APP_VERSION } from "./version";
+import { ThemeSelection, loadTheme, saveTheme, applyTheme } from "./utils/theme";
 
 export default function App() {
   const { trips, addTrip, removeTrip, updateTrip, exportTrips, importTrips } = useLocalTrips();
   const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
   const [showReport, setShowReport] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [theme, setTheme] = useState<ThemeSelection>(loadTheme);
+
+  // Tema chiaro/scuro: "sistema" segue prefers-color-scheme anche se
+  // cambia mentre l'app è aperta.
+  useEffect(() => {
+    applyTheme(theme);
+    saveTheme(theme);
+    if (theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyTheme("system");
+    media.addEventListener?.("change", onChange);
+    return () => media.removeEventListener?.("change", onChange);
+  }, [theme]);
   // Viaggio simulato: condiviso tra la simulazione e il calendario.
   // Persistito in sessionStorage: se la WebView viene ricaricata a
   // fold/unfold, rotazione o resize multi-window, le date non si perdono.
@@ -42,7 +54,6 @@ export default function App() {
     }
   }, [simEntry, simExit]);
   const status = getComplianceStatus(trips);
-  const { t } = useLanguage();
 
   const handleEdit = (trip: Trip) => setEditingTrip(trip);
   const handleCancelEdit = () => setEditingTrip(null);
@@ -98,7 +109,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Header />
+      <Header onOpenSettings={() => setShowSettings(true)} />
       <main className="app__main">
         <div className="app__col app__col--primary">
         <Summary status={status} trips={trips} onEnterToday={handleEnterToday} onExitToday={handleExitToday} />
@@ -108,6 +119,7 @@ export default function App() {
           editingTrip={editingTrip}
           onUpdate={handleUpdate}
           onCancelEdit={handleCancelEdit}
+          simulated={simRange}
         />
         </div>
         <div className="app__col app__col--secondary">
@@ -119,7 +131,6 @@ export default function App() {
           remainingDays={status.remaining}
           onShowPdf={() => setShowReport(true)}
         />
-        <CalendarView trips={trips} simulated={simRange} />
         <SimulateEntry
           trips={trips}
           entryDate={simEntry}
@@ -127,68 +138,19 @@ export default function App() {
           onChange={handleSimChange}
           onAddPlanned={handleAddPlanned}
         />
-        <BackupControls exportTrips={exportTrips} importTrips={importTrips} />
         </div>
       </main>
-      <footer className="app__footer">
-        <p className="app__notice">⚠️ {t.disclaimer}</p>
-        <p>{t.footerNote}</p>
-        <details className="app__legal">
-          <summary>{t.legalTitle}</summary>
-          <p>{t.liabilityDisclaimer}</p>
-        </details>
-
-        <div className="app__sources">
-          <p className="app__sources-title">{t.officialSourcesTitle}</p>
-          <ul className="app__sources-list">
-            <li>
-              <a
-                href="https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.officialSourceSchengenArea}
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://eur-lex.europa.eu/eli/reg/2016/399/oj"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.officialSourceRegulation}
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://ec.europa.eu/assets/home/visa-calculator/calculator.htm?lang=en"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.officialCalculatorLink}
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://travel-europe.europa.eu/en/ees"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.officialSourceEES}
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <p>
-          <a href="privacy.html" target="_blank" rel="noopener noreferrer">
-            {t.privacyLink}
-          </a>
-        </p>
-        <p className="app__version">v{APP_VERSION}</p>
-      </footer>
       {showReport && (
         <PrintReport trips={trips} status={status} onClose={() => setShowReport(false)} />
+      )}
+      {showSettings && (
+        <Settings
+          onClose={() => setShowSettings(false)}
+          theme={theme}
+          onThemeChange={setTheme}
+          exportTrips={exportTrips}
+          importTrips={importTrips}
+        />
       )}
     </div>
   );

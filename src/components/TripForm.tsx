@@ -2,6 +2,7 @@ import { useState, useEffect, FormEvent } from "react";
 import { isValidTrip, Trip, findTripViolation, isFutureEntryWithoutExit } from "../utils/calculator";
 import { useLanguage } from "../i18n/LanguageContext";
 import { schengenCountries, flagImageUrl } from "../data/schengenCountries";
+import CalendarView from "./CalendarView";
 
 interface Props {
   trips: Trip[];
@@ -16,12 +17,28 @@ interface Props {
     note?: string
   ) => void;
   onCancelEdit?: () => void;
+  /** Viaggio simulato da evidenziare nel calendario di inserimento. */
+  simulated?: { entry: string; exit: string } | null;
 }
 
 function formatPreviewDate(iso: string): string {
   if (!iso) return "";
   const [y, m, d] = iso.split("-");
   return `${d}/${m}/${y.slice(2)}`;
+}
+
+/** "7 dic" nella lingua dell'app, per il riepilogo dell'intervallo scelto. */
+function formatShortDate(iso: string, lang: string): string {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short" }).format(
+    new Date(Date.UTC(y, m - 1, d, 12))
+  );
+}
+
+function rangeDays(entry: string, exit: string): number {
+  const ms = Date.parse(`${exit}T12:00:00Z`) - Date.parse(`${entry}T12:00:00Z`);
+  return Math.round(ms / 86400000) + 1;
 }
 
 const DRAFT_KEY = "trip-form-draft";
@@ -43,7 +60,7 @@ function loadDraft(): Partial<TripDraft> {
   }
 }
 
-export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancelEdit }: Props) {
+export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancelEdit, simulated }: Props) {
   const { t, lang } = useLanguage();
   const countries = schengenCountries(lang);
   // Bozza persistita in sessionStorage: sopravvive a un eventuale reload
@@ -55,6 +72,26 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
   const [exitCountry, setExitCountry] = useState(draft.exitCountry ?? "");
   const [note, setNote] = useState(draft.note ?? "");
   const [error, setError] = useState<string | null>(null);
+  // Vista principale: calendario a intervallo. Il modulo con le date resta
+  // come alternativa e per la modifica di un viaggio esistente.
+  const [mode, setMode] = useState<"calendar" | "dates">("calendar");
+  const calendarMode = mode === "calendar" && !editingTrip;
+
+  // Tocco sul calendario: primo tocco = ingresso, secondo (>= ingresso) =
+  // uscita; un tocco prima dell'ingresso o a intervallo completo ricomincia.
+  // Solo ingresso = viaggio in corso (uscita vuota), come nel modulo.
+  const handleSelectDay = (iso: string) => {
+    setError(null);
+    if (!entry || (entry && exit)) {
+      setEntry(iso);
+      setExit("");
+    } else if (iso >= entry) {
+      setExit(iso);
+    } else {
+      setEntry(iso);
+      setExit("");
+    }
+  };
 
   const futureWithoutExit = isFutureEntryWithoutExit(entry, exit || undefined);
   // Avviso (non blocco) se il viaggio farebbe superare i 90/180, tenendo
@@ -143,6 +180,64 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
 
   return (
     <form className="trip-form" onSubmit={handleSubmit}>
+      <h2 className="trip-form__title">{editingTrip ? t.editTrip : t.addTripTitle}</h2>
+      {calendarMode ? (
+        <>
+          <p className="trip-form__hint">{t.calendarHint}</p>
+          <CalendarView
+            trips={trips}
+            simulated={simulated}
+            selection={entry ? { entry, exit } : null}
+            onSelectDay={handleSelectDay}
+            embedded
+          />
+          <p className="trip-form__selection" aria-live="polite">
+            {!entry
+              ? t.tapDayToStart
+              : exit
+                ? `${formatShortDate(entry, lang)} → ${formatShortDate(exit, lang)} · ${rangeDays(entry, exit)} ${t.daysUnit}`
+                : `${formatShortDate(entry, lang)} → ${t.tapExitDay}`}
+          </p>
+          <div className="trip-form__fields">
+            <div className="trip-form__column">
+              <label>
+                {t.entryCountry}
+                <span className="trip-form__country-row">
+                  {entryCountry && (
+                    <img src={flagImageUrl(entryCountry)} alt={entryCountry} width={20} height={20} className="trip-form__flag-preview" />
+                  )}
+                  <select value={entryCountry} onChange={(e) => setEntryCountry(e.target.value)}>
+                    <option value="">{t.countryPlaceholder}</option>
+                    {countries.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </label>
+            </div>
+            <div className="trip-form__column">
+              <label>
+                {t.exitCountry}
+                <span className="trip-form__country-row">
+                  {exitCountry && (
+                    <img src={flagImageUrl(exitCountry)} alt={exitCountry} width={20} height={20} className="trip-form__flag-preview" />
+                  )}
+                  <select value={exitCountry} onChange={(e) => setExitCountry(e.target.value)}>
+                    <option value="">{t.countryPlaceholder}</option>
+                    {countries.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </label>
+            </div>
+          </div>
+        </>
+      ) : (
       <div className="trip-form__fields">
         <div className="trip-form__column">
           <label>
@@ -189,6 +284,7 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
           </label>
         </div>
       </div>
+      )}
       <div className="trip-form__fields">
         <label className="trip-form__note-label">
           {t.note}
@@ -245,6 +341,22 @@ export default function TripForm({ trips, onAdd, editingTrip, onUpdate, onCancel
           </button>
         )}
       </div>
+      {!editingTrip && (
+        <p className="trip-form__mode-switch">
+          {calendarMode ? (
+            <>
+              {t.ongoingTapHint} ·{" "}
+              <button type="button" className="trip-form__mode-link" onClick={() => setMode("dates")}>
+                {t.insertWithDates}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="trip-form__mode-link" onClick={() => setMode("calendar")}>
+              {t.insertWithCalendar}
+            </button>
+          )}
+        </p>
+      )}
     </form>
   );
 }

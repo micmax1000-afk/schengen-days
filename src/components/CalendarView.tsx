@@ -6,6 +6,12 @@ interface Props {
   trips: Trip[];
   /** Viaggio simulato da evidenziare (date ISO incluse), se presente. */
   simulated?: { entry: string; exit: string } | null;
+  /** Intervallo in selezione per il nuovo viaggio (uscita vuota = solo ingresso). */
+  selection?: { entry: string; exit: string } | null;
+  /** Se presente, le celle sono pulsanti e il tocco seleziona il giorno. */
+  onSelectDay?: (iso: string) => void;
+  /** Senza cornice propria: usato dentro la scheda "Aggiungi viaggio". */
+  embedded?: boolean;
 }
 
 function pad(n: number): string {
@@ -31,7 +37,13 @@ function buildMonthGrid(year: number, month: number): (number | null)[] {
   return cells;
 }
 
-export default function CalendarView({ trips, simulated }: Props) {
+/**
+ * Calendario mensile con stati dei giorni: in Schengen (blu), pianificato
+ * (giallo), dentro la finestra mobile di 180 giorni (azzurro), oggi
+ * (contorno), simulato. In modalità selezione le celle sono toccabili e
+ * l'intervallo scelto viene evidenziato sopra gli stati esistenti.
+ */
+export default function CalendarView({ trips, simulated, selection, onSelectDay, embedded }: Props) {
   const { t } = useLanguage();
   const today = new Date();
   const todayISO = localISO(today.getFullYear(), today.getMonth(), today.getDate());
@@ -65,15 +77,17 @@ export default function CalendarView({ trips, simulated }: Props) {
   };
 
   const cells = buildMonthGrid(year, month);
+  const selEntry = selection?.entry || "";
+  const selExit = selection?.exit || "";
 
-  return (
-    <section className="calendar">
+  const content = (
+    <>
       <div className="calendar__nav">
-        <button onClick={goPrev} aria-label={t.prevMonth}>‹</button>
+        <button type="button" onClick={goPrev} aria-label={t.prevMonth}>‹</button>
         <span className="calendar__title">
           {t.months[month]} {year}
         </span>
-        <button onClick={goNext} aria-label={t.nextMonth}>›</button>
+        <button type="button" onClick={goNext} aria-label={t.nextMonth}>›</button>
       </div>
 
       <div className="calendar__grid calendar__grid--labels">
@@ -92,12 +106,35 @@ export default function CalendarView({ trips, simulated }: Props) {
 
           const classes = ["calendar__cell"];
           const inSim = Boolean(simulated && iso >= simulated.entry && iso <= simulated.exit);
-          if (inSim && !inTrip) classes.push("calendar__cell--simulated");
-          else if (inTrip && iso > todayISO) classes.push("calendar__cell--planned");
+          if (inTrip && iso > todayISO) classes.push("calendar__cell--planned");
           else if (inTrip) classes.push("calendar__cell--trip");
+          else if (inSim) classes.push("calendar__cell--simulated");
           else if (inWindow) classes.push("calendar__cell--window");
+          // Selezione del nuovo viaggio: sopra gli stati esistenti.
+          if (selEntry && iso === selEntry) {
+            classes.push(selExit && selExit !== selEntry ? "calendar__cell--sel-start" : "calendar__cell--sel-single");
+          } else if (selExit && iso === selExit) {
+            classes.push("calendar__cell--sel-end");
+          } else if (selEntry && selExit && iso > selEntry && iso < selExit) {
+            classes.push("calendar__cell--sel-mid");
+          }
           if (isToday) classes.push("calendar__cell--today");
 
+          if (onSelectDay) {
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`${classes.join(" ")} calendar__cell--button`}
+                title={iso}
+                aria-label={iso}
+                aria-pressed={Boolean(selEntry && iso >= selEntry && iso <= (selExit || selEntry))}
+                onClick={() => onSelectDay(iso)}
+              >
+                {day}
+              </button>
+            );
+          }
           return (
             <span key={i} className={classes.join(" ")} title={iso}>
               {day}
@@ -110,10 +147,14 @@ export default function CalendarView({ trips, simulated }: Props) {
         <span><i className="calendar__dot calendar__dot--trip" /> {t.legendTrip}</span>
         <span><i className="calendar__dot calendar__dot--planned" /> {t.legendPlanned}</span>
         <span><i className="calendar__dot calendar__dot--window" /> {t.legendWindow}</span>
+        <span><i className="calendar__dot calendar__dot--today" /> {t.todayLabel}</span>
         {simulated && (
           <span><i className="calendar__dot calendar__dot--simulated" /> {t.legendSimulated}</span>
         )}
       </div>
-    </section>
+    </>
   );
+
+  if (embedded) return <div className="calendar calendar--embedded">{content}</div>;
+  return <section className="calendar">{content}</section>;
 }
