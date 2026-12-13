@@ -1473,6 +1473,15 @@ input:focus-visible {
   padding: 22px 18px;
 }
 
+.report-overlay__error {
+  margin: 0;
+  padding: 10px 18px;
+  font-weight: 700;
+  color: #b3261e;
+  background: #fdecea;
+  border-top: 1px solid #f2c6c2;
+}
+
 .report-overlay__actions {
   display: flex;
   gap: 10px;

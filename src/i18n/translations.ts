@@ -122,6 +122,7 @@ export interface Dict {
   plannedNeedsExit: string;
   closeLabel: string;
   savePdfLabel: string;
+  pdfSaveError: string;
 }
 
 export const translations: Record<Lang, Dict> = {
@@ -241,6 +242,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Prévu — ajoutez une date de sortie",
     closeLabel: "Fermer",
     savePdfLabel: "Enregistrer le PDF",
+    pdfSaveError: "Impossible d'enregistrer le PDF. Réessayez.",
   },
   he: {
     appTitle: "StampDays",
@@ -350,6 +352,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "מתוכננת — הוסף תאריך יציאה",
     closeLabel: "סגור",
     savePdfLabel: "שמור PDF",
+    pdfSaveError: "לא ניתן לשמור את ה-PDF. נסה שוב.",
     backupTitle: "גיבוי נתונים",
     exportBackup: "ייצוא גיבוי",
     shareBackup: "שתף גיבוי",
@@ -474,6 +477,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Pianificato — aggiungi una data di uscita",
     closeLabel: "Chiudi",
     savePdfLabel: "Salva PDF",
+    pdfSaveError: "Non è stato possibile salvare il PDF. Riprova.",
   },
   en: {
     appTitle: "StampDays",
@@ -591,6 +595,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planned — add an exit date",
     closeLabel: "Close",
     savePdfLabel: "Save PDF",
+    pdfSaveError: "Could not save the PDF. Please try again.",
   },
   zh: {
     appTitle: "StampDays",
@@ -704,6 +709,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "已计划 — 请添加离境日期",
     closeLabel: "关闭",
     savePdfLabel: "保存 PDF",
+    pdfSaveError: "无法保存 PDF，请重试。",
   },
   ar: {
     appTitle: "StampDays",
@@ -821,6 +827,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "مخطط لها — أضف تاريخ مغادرة",
     closeLabel: "إغلاق",
     savePdfLabel: "حفظ PDF",
+    pdfSaveError: "تعذر حفظ ملف PDF. حاول مرة أخرى.",
   },
   es: {
     appTitle: "StampDays",
@@ -938,6 +945,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planificado: añade una fecha de salida",
     closeLabel: "Cerrar",
     savePdfLabel: "Guardar PDF",
+    pdfSaveError: "No se pudo guardar el PDF. Inténtalo de nuevo.",
   },
   pt: {
     appTitle: "StampDays",
@@ -1055,6 +1063,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Planeado — adicione uma data de saída",
     closeLabel: "Fechar",
     savePdfLabel: "Salvar PDF",
+    pdfSaveError: "Não foi possível salvar o PDF. Tente novamente.",
   },
   ru: {
     appTitle: "StampDays",
@@ -1171,6 +1180,7 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "Запланировано — добавьте дату выезда",
     closeLabel: "Закрыть",
     savePdfLabel: "Сохранить PDF",
+    pdfSaveError: "Не удалось сохранить PDF. Попробуйте ещё раз.",
   },
   hi: {
     appTitle: "StampDays",
@@ -1287,5 +1297,6 @@ export const translations: Record<Lang, Dict> = {
     plannedNeedsExit: "नियोजित — निकास तिथि जोड़ें",
     closeLabel: "बंद करें",
     savePdfLabel: "PDF सहेजें",
+    pdfSaveError: "PDF सहेजा नहीं जा सका। फिर से कोशिश करें।",
   },
 };

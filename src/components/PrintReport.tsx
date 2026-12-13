@@ -32,6 +32,7 @@ function formatDate(iso: string): string {
 export default function PrintReport({ trips, status, onClose }: Props) {
   const { t, isRtl } = useLanguage();
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const today = todayISO();
   const sorted = sortTripsDesc(trips);
   const totalDays = sorted.reduce((sum, trip) => {
@@ -73,6 +74,7 @@ export default function PrintReport({ trips, status, onClose }: Props) {
 
   const handleSave = async () => {
     setSaving(true);
+    setSaveError(false);
     try {
       await savePdf(
         {
@@ -86,8 +88,13 @@ export default function PrintReport({ trips, status, onClose }: Props) {
         },
         `stampdays-viaggi-${today}.pdf`
       );
-    } catch {
-      // Condivisione annullata dall'utente: nessuna azione.
+    } catch (err) {
+      // Annullamento da parte dell'utente: nessun messaggio.
+      const name = err instanceof Error ? err.name : "";
+      const message = err instanceof Error ? err.message : String(err);
+      if (name !== "AbortError" && !/cancel/i.test(message)) {
+        setSaveError(true);
+      }
     } finally {
       setSaving(false);
     }
@@ -136,6 +143,11 @@ export default function PrintReport({ trips, status, onClose }: Props) {
           <p className="print-report__note">{t.disclaimer}</p>
         </section>
       </div>
+      {saveError && (
+        <p className="report-overlay__error" role="alert">
+          {t.pdfSaveError}
+        </p>
+      )}
       <div className="report-overlay__actions">
         <button
           type="button"
