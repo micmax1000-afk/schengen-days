@@ -1,0 +1,25 @@
+name: Scheda Play via API
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "read = sola lettura, write = aggiorna scheda e committa"
+        required: true
+        default: "read"
+        type: choice
+        options: ["read", "write"]
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play Developer API
+        env:
+          MODE: ${{ inputs.mode }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/play-listing.mjs
