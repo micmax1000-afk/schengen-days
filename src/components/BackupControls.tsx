@@ -13,38 +13,69 @@ export default function BackupControls({ exportTrips, importTrips }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handleExport = () => {
+  // Nell'app Android download via <a download> e Web Share API non
+  // funzionano nella WebView (stesso problema del PDF): si scrive il
+  // file con Capacitor Filesystem e si apre il foglio di condivisione
+  // di sistema, da cui salvare in Download/Drive o inviare.
+  const shareNative = async (json: string, filename: string) => {
+    const { Capacitor } = await import("@capacitor/core");
+    if (!Capacitor.isNativePlatform()) return false;
+    const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
+      import("@capacitor/filesystem"),
+      import("@capacitor/share"),
+    ]);
+    const written = await Filesystem.writeFile({
+      path: filename,
+      data: json,
+      directory: Directory.Cache,
+      encoding: Encoding.UTF8,
+    });
+    await Share.share({ title: filename, files: [written.uri] });
+    return true;
+  };
+
+  const handleExport = async () => {
     const json = exportTrips();
+    const filename = `stampdays-backup-${todayISO()}.json`;
+    try {
+      if (await shareNative(json, filename)) return;
+    } catch (err) {
+      if (err instanceof Error && /cancel/i.test(err.message)) return;
+      setMessage({ type: "error", text: t.importError });
+      return;
+    }
     const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const date = todayISO();
     a.href = url;
-    a.download = `schengen-days-backup-${date}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const handleShare = async () => {
     const json = exportTrips();
-    const date = todayISO();
-    const file = new File([json], `schengen-days-backup-${date}.json`, { type: "application/json" });
-
+    const filename = `stampdays-backup-${todayISO()}.json`;
+    try {
+      if (await shareNative(json, filename)) return;
+    } catch (err) {
+      if (err instanceof Error && /cancel/i.test(err.message)) return;
+      setMessage({ type: "error", text: t.importError });
+      return;
+    }
+    const file = new File([json], filename, { type: "application/json" });
     let shared = false;
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Schengen Days — backup" });
+        await navigator.share({ files: [file], title: "StampDays — backup" });
         shared = true;
       }
     } catch (err) {
-      // AbortError = l'utente ha annullato volontariamente: va bene così, nessun fallback.
       if (err instanceof DOMException && err.name === "AbortError") {
         shared = true;
       }
     }
-    // In ogni altro caso (condivisione non supportata, file non condivisibile,
-    // errore imprevisto) scarichiamo comunque il backup invece di non fare nulla.
-    if (!shared) handleExport();
+    if (!shared) void handleExport();
   };
 
   const handleImportClick = () => {
@@ -93,7 +124,7 @@ export default function BackupControls({ exportTrips, importTrips }: Props) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="application/json"
+          accept=".json,application/json,text/plain"
           onChange={handleFileChange}
           style={{ display: "none" }}
         />
