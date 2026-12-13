@@ -1877,3 +1877,92 @@ input:focus-visible {
     display: none !important;
   }
 }
+
+/* ---------- Correzioni overflow (2.4.1) ----------
+   Il calendario dentro il form ereditava lo stile dei pulsanti del
+   form (flex:1, padding, bordo): celle enormi e griglia tagliata.
+   Nelle impostazioni le griglie con 1fr non si restringevano sotto
+   il contenuto: contenuto tagliato a destra. */
+.calendar__grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar__cell {
+  min-width: 0;
+}
+
+.trip-form .calendar__nav button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+
+.trip-form .calendar__cell--button {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  font-size: 0.8rem;
+  font-weight: inherit;
+}
+
+.trip-form .calendar__cell--window {
+  background: var(--window-tint);
+}
+
+.trip-form .calendar__cell--trip {
+  background: var(--trip);
+  color: #fff;
+}
+
+.trip-form .calendar__cell--planned {
+  background: var(--planned);
+  color: var(--planned-ink);
+}
+
+.trip-form .calendar__cell--simulated {
+  background: var(--amber-tint);
+  color: var(--amber-dark);
+}
+
+.settings-overlay__body {
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.settings__seg {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.settings__seg button,
+.backup__actions button {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.backup__actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.backup__head,
+.settings__row {
+  min-width: 0;
+}
+
+.settings__legal p,
+.settings__sources a,
+.backup__hint,
+.backup__tip {
+  overflow-wrap: break-word;
+}
+
+.app {
+  overflow-x: clip;
+}

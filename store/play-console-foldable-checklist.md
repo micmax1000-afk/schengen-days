@@ -1,4 +1,4 @@
-# Play Console — checklist foldable / schermi grandi (v2.4.0)
+# Play Console — checklist foldable / schermi grandi (v2.4.1)
 
 Stato al 12/12/2026, branch `fix/essential-summary-and-warnings`.
 Contesto: da agosto 2026 Play richiede target API 36 per gli aggiornamenti;
@@ -79,12 +79,12 @@ adaptive Tier 3 con screenshot foldable per gli aggiornamenti.
       prima della produzione
 - [ ] Dichiarazioni in console coerenti con la nuova versione (scheda
       store, screenshot aggiornati al nuovo riepilogo, note di rilascio
-      2.4.0) e rigenerazione degli screenshot social con il vecchio
+      2.4.1) e rigenerazione degli screenshot social con il vecchio
       riepilogo "83 TI RESTANO"
 
 ## Note
 
-- Release 2.4.0, versionCode 20400 (schema: versione codificata come
+- Release 2.4.1, versionCode 20401 (schema: versione codificata come
   2*10000 + 3*100 + 5): ripristina grafica e icona StampDays pubblicate,
   sopra la 2.3.3 già presente su Play Console.
 - Nessun test di componente UI: layout verificato da build/typecheck e
