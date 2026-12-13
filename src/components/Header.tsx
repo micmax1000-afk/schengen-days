@@ -1,7 +1,10 @@
 import { useLanguage } from "../i18n/LanguageContext";
-import LanguageSwitcher from "./LanguageSwitcher";
 
-export default function Header() {
+interface Props {
+  onOpenSettings: () => void;
+}
+
+export default function Header({ onOpenSettings }: Props) {
   const { t } = useLanguage();
   return (
     <header className="app-header">
@@ -17,9 +20,15 @@ export default function Header() {
           <h1>{t.appTitle}</h1>
           <p>{t.appSubtitle}</p>
         </div>
-        <div className="app-header__controls">
-          <LanguageSwitcher />
-        </div>
+        <button
+          type="button"
+          className="app-header__gear"
+          onClick={onOpenSettings}
+          aria-label={t.settingsTitle}
+          title={t.settingsTitle}
+        >
+          ⚙
+        </button>
       </div>
     </header>
   );

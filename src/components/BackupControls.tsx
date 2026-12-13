@@ -73,16 +73,22 @@ export default function BackupControls({ exportTrips, importTrips }: Props) {
 
   return (
     <section className="backup">
-      <h2 className="backup__title">{t.backupTitle}</h2>
+      <div className="backup__head">
+        <span className="backup__icon" aria-hidden="true">🛡</span>
+        <div>
+          <h2 className="backup__title">{t.backupTitle}</h2>
+          <p className="backup__hint">{t.backupHint}</p>
+        </div>
+      </div>
       <div className="backup__actions">
         <button type="button" onClick={handleExport} className="backup__export">
-          ⬇ {t.exportBackup}
+          ↓ {t.exportShort}
         </button>
         <button type="button" onClick={handleShare} className="backup__share">
-          ⤴ {t.shareBackup}
+          ↗ {t.shareShort}
         </button>
         <button type="button" onClick={handleImportClick} className="backup__import">
-          ⬆ {t.importBackup}
+          ↑ {t.importBackup}
         </button>
         <input
           ref={fileInputRef}
@@ -95,6 +101,7 @@ export default function BackupControls({ exportTrips, importTrips }: Props) {
       {message && (
         <p className={`backup__message backup__message--${message.type}`}>{message.text}</p>
       )}
+      <p className="backup__tip">{t.backupTip}</p>
     </section>
   );
 }
