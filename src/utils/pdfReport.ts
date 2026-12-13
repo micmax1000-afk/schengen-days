@@ -183,13 +183,39 @@ export async function buildPdfBlob(data: PdfReportData): Promise<Blob> {
   return jpegToPdf(jpeg);
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
- * Salva il PDF: su Android (WebView) usa il foglio di condivisione di
- * sistema, da cui si puo' salvare in Download/Drive o inviare; sul web
- * scarica il file. Ritorna "shared" | "downloaded".
+ * Salva il PDF. Nell'app Android usa i plugin nativi Capacitor:
+ * scrive il file nella cache e apre il foglio di condivisione di
+ * sistema (salva in Download/Drive, invia, stampa). La Web Share API
+ * nella WebView Android non e' affidabile: canShare puo' dire di si'
+ * e poi share() non aprire nulla, lasciando il pulsante bloccato.
+ * Sul web: Web Share se disponibile, altrimenti download.
  */
 export async function savePdf(data: PdfReportData, filename: string) {
   const blob = await buildPdfBlob(data);
+  const { Capacitor } = await import("@capacitor/core");
+  if (Capacitor.isNativePlatform()) {
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([
+      import("@capacitor/filesystem"),
+      import("@capacitor/share"),
+    ]);
+    const written = await Filesystem.writeFile({
+      path: filename,
+      data: await blobToBase64(blob),
+      directory: Directory.Cache,
+    });
+    await Share.share({ title: filename, files: [written.uri] });
+    return "shared" as const;
+  }
   const file = new File([blob], filename, { type: "application/pdf" });
   const nav = navigator as Navigator & {
     canShare?: (d: { files: File[] }) => boolean;
