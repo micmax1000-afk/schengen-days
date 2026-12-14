@@ -1,0 +1,26 @@
+name: Descrizioni Play via API
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = verifica schede e stampa testi attuali, write = aggiorna breve e completa e committa (titoli intatti)"
+        required: true
+        default: "write"
+        type: choice
+        options: ["check", "write"]
+
+jobs:
+  descriptions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play Developer API descrizioni
+        env:
+          MODE: ${{ inputs.mode }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/play-descriptions.mjs
+        
