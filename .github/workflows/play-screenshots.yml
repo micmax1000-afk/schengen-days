@@ -6,7 +6,7 @@ on:
       mode:
         description: "check = verifica schede senza modificare, write = sostituisce screenshot e committa"
         required: true
-        default: "check"
+        default: "write"
         type: choice
         options: ["check", "write"]
 
