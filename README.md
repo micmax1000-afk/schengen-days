@@ -72,7 +72,7 @@ src/
   style.css
 ```
 
-## Versione attuale: 2.4.2
+## Versione attuale: 2.4.3
 
 - **Riepilogo essenziale**: numero grande con etichetta secondo lo stato
   (fuori, dentro, ultimo giorno, attesa, oltre il limite), data chiave in
