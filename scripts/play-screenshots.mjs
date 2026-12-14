@@ -35,6 +35,14 @@ export const LOCALE_MAP = {
   "he-IL": "iw-IL", // Play usa il vecchio codice ISO "iw" per l'ebraico
   "hi-IN": "hi-IN",
 };
+// Schede Play aggiuntive esistenti (dal check del 2026-12-14) che riusano
+// gli screenshot della stessa lingua: [cartella generata, codice Play].
+export const EXTRA_TARGETS = [
+  ["es-ES", "es-419"], // spagnolo America Latina
+  ["fr-FR", "fr-CA"],  // francese Canada
+  ["pt-PT", "pt-BR"],  // portoghese Brasile
+];
+export const TARGETS = [...Object.entries(LOCALE_MAP), ...EXTRA_TARGETS];
 export const FILES = ["01.png", "02.png", "03.png", "04.png", "05.png", "06.png"];
 const IMAGE_TYPE = "phoneScreenshots";
 
@@ -63,7 +71,7 @@ export function inventory(dir) {
 // sarebbe un no-op silenzioso, quindi vanno segnalate prima di scrivere.
 export function missingListings(existingLanguages) {
   const existing = new Set(existingLanguages);
-  return Object.entries(LOCALE_MAP)
+  return TARGETS
     .filter(([, playCode]) => !existing.has(playCode))
     .map(([folder, playCode]) => ({ folder, playCode }));
 }
@@ -89,8 +97,8 @@ if (process.env.SELF_TEST === "1") {
   assert(LOCALE_MAP["he-IL"] === "iw-IL", "ebraico deve mappare a iw-IL");
   assert(Object.keys(LOCALE_MAP).length === 10, "10 lingue");
   assert(new Set(Object.values(LOCALE_MAP)).size === 10, "codici Play distinti");
-  assert(missingListings(["it-IT", "en-US"]).length === 8, "8 schede mancanti su 10");
-  assert(missingListings(Object.values(LOCALE_MAP)).length === 0, "nessuna mancante se ci sono tutte");
+  assert(missingListings(["it-IT", "en-US"]).length === 11, "11 schede mancanti su 13");
+  assert(missingListings(TARGETS.map(([, c]) => c)).length === 0, "nessuna mancante se ci sono tutte");
   const dir = process.env.SCREENSHOTS_DIR;
   if (dir) {
     const problems = inventory(existsSync(join(dir, "it-IT", "01.png")) ? dir : materializeBundles(dir));
@@ -169,7 +177,7 @@ try {
   const existing = (listings.listings ?? []).map((l) => l.language);
   console.log("schede esistenti su Play:", existing.join(", ") || "(nessuna)");
 
-  for (const [folder, playCode] of Object.entries(LOCALE_MAP)) {
+  for (const [folder, playCode] of TARGETS) {
     if (!existing.includes(playCode)) {
       console.log(`- ${folder} -> ${playCode}: SCHEDA MANCANTE (upload sarebbe un no-op)`);
       continue;
@@ -184,14 +192,14 @@ try {
     console.log(missing.length
       ? `CHECK: ${missing.length} lingue senza scheda (${missing.map((m) => m.playCode).join(", ")}). ` +
         "Vanno create le schede (titolo/descrizioni) prima degli screenshot, oppure caricare solo le lingue esistenti. Nessuna modifica."
-      : "CHECK: tutte le 10 schede esistono, si può scrivere. Nessuna modifica.");
+      : "CHECK: tutte le 13 schede esistono, si può scrivere. Nessuna modifica.");
   } else {
     if (missing.length)
       throw new Error(
         `Abortisco prima di cancellare: mancano le schede ${missing.map((m) => m.playCode).join(", ")}. ` +
         "Crearle prima (o ridurre il set), altrimenti quelle lingue resterebbero invariate in silenzio.",
       );
-    for (const [folder, playCode] of Object.entries(LOCALE_MAP)) {
+    for (const [folder, playCode] of TARGETS) {
       await api("DELETE", `/edits/${edit.id}/listings/${playCode}/${IMAGE_TYPE}`);
       for (const file of FILES) await uploadImage(edit.id, playCode, join(dir, folder, file));
       const images = await api("GET", `/edits/${edit.id}/listings/${playCode}/${IMAGE_TYPE}`);
@@ -201,7 +209,7 @@ try {
       console.log(`- ${playCode}: ${count} screenshot caricati e verificati`);
     }
     await api("POST", `/edits/${edit.id}:commit`);
-    console.log("COMMIT eseguito: screenshot aggiornati in tutte le 10 lingue, titoli e descrizioni intatti");
+    console.log("COMMIT eseguito: screenshot aggiornati in tutte le 13 schede, titoli e descrizioni intatti");
   }
 } catch (err) {
   await api("DELETE", `/edits/${edit.id}`).catch(() => {});
