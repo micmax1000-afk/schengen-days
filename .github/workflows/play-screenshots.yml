@@ -1,0 +1,26 @@
+name: Screenshot Play via API
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = verifica schede senza modificare, write = sostituisce screenshot e committa"
+        required: true
+        default: "check"
+        type: choice
+        options: ["check", "write"]
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play Developer API screenshot
+        env:
+          MODE: ${{ inputs.mode }}
+          SCREENSHOTS_DIR: store/screenshots
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/play-screenshots.mjs
